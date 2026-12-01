@@ -581,11 +581,11 @@ second.
 et les chips perdus, l'horizon coupé à la fin de fenêtre, la priorité au double
 match et l'unicité de la consigne « jouer ».
 
-## A13 — Le mail de décision manquait une deadline sur six — CORRIGÉ
+## A13 — Le mail de décision du soir pouvait manquer sa fenêtre — CORRIGÉ
 
 **Constaté le** 01/12/2026 : aucun mail pour la GW13. Aucun passage du workflow
-entre 8 h 00 et 19 h 16 (Paris), pour une deadline à 19 h 30. Pour la
-GW12 (27/11), le mail est parti à 16 h 15, soit 4 h 15 après l'heure prévue.
+entre 8 h 00 et 19 h 16 (Paris), pour une deadline à 19 h 30. Pour la GW12
+(27/11), le mail est parti à 16 h 15, soit 4 h 15 après l'heure prévue.
 **Sévérité** : haute pour l'usage — un conseil qui arrive après la deadline ne
 sert à rien.
 
@@ -600,40 +600,66 @@ planifiés du 28/08 au 01/12/2026, soit 3,2 par jour sur les 30 derniers jours) 
 | 6 h à 12 h | 86 |
 | plus de 12 h | 48 (maximum : 21 h) |
 
-Le mail principal n'était dû que 7 h 30 avant la deadline, avec le rappel de
-secours à 2 h 30. Un passage devait donc tomber dans cette fenêtre. Mesuré sur
-l'historique (une deadline simulée toutes les 30 minutes) :
+Le mail principal n'était dû que 7 h 30 avant la deadline (avancé à la veille
+20 h quand cette heure tombait la nuit), avec le rappel de secours 2 h 30
+avant. Un passage devait donc tomber dans cette fenêtre.
 
-| Fenêtre | Deadlines sans mail (toute la saison) | 30 derniers jours | Préavis médian |
+**Mesure sur les vraies deadlines** (une par jour à chaque heure réelle de la
+Premier League, 93 jours simulés ; une deadline est « manquée » si aucun passage
+ne tombe entre l'ouverture de la fenêtre et 20 minutes avant) :
+
+| Deadline (heure de Paris) | Ancien horaire | Fenêtre retenue | Préavis médian du mail |
 |---|---|---|---|
-| 7 h 30 (avant) | 18,5 % | 13,3 % | 5,0 h |
-| 12 h | 5,2 % | 0,6 % | 9,0 h |
-| **16 h (retenue)** | **0,4 %** | **0,0 %** | **12,9 h** |
-| 24 h | 0,0 % | 0,0 % | 20,9 h |
+| samedi 12 h | 0 / 93 manquée | 0 / 93 | 14,5 h → 14,5 h (inchangé) |
+| samedi 14 h 30 | 0 / 93 | 0 / 93 | 17,0 h → 17,0 h (inchangé) |
+| soirs à 19 h 30 | **3 / 93** | **0 / 93** | **5,1 h → 9,0 h** |
 
-**Correction.** `PRINCIPAL_AVANT` passe de 7 h 30 à 16 h
-(`fpl_advisor/envois.py`) : le mail principal part au premier passage de ces
-16 heures. 24 h supprimerait tout manque, mais le conseil arriverait la
-veille. Le rappel (2 h 30 avant) vérifie ensuite que la décision n'a pas
-changé, quand un passage tombe dans sa fenêtre. L'ancien décalage « la veille
-à 20 h » pour les deadlines de samedi midi n'a plus lieu d'être : 16 h avant
-midi donne déjà vendredi 20 h.
+Le correctif ne change donc que les deadlines du soir : l'ancien mail visait
+12 h, il s'ouvre maintenant à 3 h 30. Toutes les autres deadlines gardent
+exactement leur fenêtre.
 
-**Ce que ça change pour le lecteur.** Le mail n'arrive plus à 12 h pile, mais
-au premier passage après 3 h 30 (deadline du vendredi 19 h 30), donc
-généralement le matin. Il porte des données vieilles de quelques heures de plus.
-Le rappel est le seul filet de fraîcheur, et il dépend lui aussi d'un passage.
+**Une première version de cette correction surestimait le gain.** Elle
+comparait la nouvelle fenêtre à une fenêtre pure de 7 h 30 (18 % de deadlines
+manquées), qui n'a jamais existé : l'ancien code avançait déjà le mail à la
+veille 20 h quand 7 h 30 avant tombait avant 8 h. Sur toutes les heures de la
+journée (une deadline simulée toutes les 30 minutes), l'ancien code manquait
+7,6 % des deadlines (7,4 % sur les 30 derniers jours), la fenêtre retenue
+0,1 % (0,0 %). Sur les deadlines réelles, l'écart est plus petit : 3 manquées
+sur 279 contre 0. La revue indépendante a relevé l'erreur, et une version plus
+simple (16 h plates) rétrécissait la fenêtre des deadlines du samedi 14 h 30
+(2 manquées sur 93).
 
-**Ce que ça ne règle pas.** Le planificateur reste irrégulier : un seul
-passage manqué dans la fenêtre suffit à retomber dans le cas précédent
-(0,4 % mesuré). Pour une heure exacte, il faut un déclencheur externe : un
-service de cron gratuit qui appelle `POST /repos/{owner}/{repo}/actions/
-workflows/conseiller-fpl.yml/dispatches` avec un jeton GitHub à portée
-`actions:write`. Ce jeton est un secret personnel : il n'est pas mis en place
-ici.
+**Correction.** `fpl_advisor/envois.py` : l'ouverture de la fenêtre est la plus
+précoce de deux heures, 16 h avant la deadline ou l'ancien horaire. La fenêtre
+n'est ainsi jamais plus courte qu'avant. 24 h supprimerait tout manque, mais le
+conseil arriverait la veille.
 
-**Régression** : `tests/test_envois.py::CouvertureMesuree` rejoue les 366
-heures de passage réelles (`tests/fixtures/passages-planificateur.txt.gz`,
-métadonnées publiques de GitHub) et exige moins de 1 % de deadlines sans mail,
-tout en exigeant que l'ancienne fenêtre en manque plus de 10 % : si GitHub
-redevient fiable, ou si quelqu'un resserre la fenêtre, le test le dit.
+**Ce que ça change pour le lecteur.** Pour une deadline du soir à 19 h 30, le
+mail part au premier passage après 3 h 30 (donc plutôt le matin) au lieu de 12 h,
+avec des données plus anciennes de quelques heures. Pour les deadlines du
+samedi, rien ne change. Avec cette règle, un mail sur deux part plus de 14 h
+avant la deadline (57 % sur les trois heures réelles) : le conseil peut être
+vieux d'une demi-journée.
+
+**Ce que ça ne règle pas.**
+- **Le planificateur reste irrégulier.** Sur 94 jours observés, 0 manque ne
+  garantit pas 0 : par la règle de trois, le vrai taux pourrait aller jusqu'à
+  3 %.
+- **Un passage dans la fenêtre ne suffit pas.** Si ce passage échoue (collecte
+  ou envoi), le suivant arrive en moyenne 5 h plus tard. Un passage à moins de
+  60 minutes de la deadline compte comme couvert mais sert peu ; avec une marge
+  de 60 minutes, l'ancien horaire ratait 5 deadlines sur 279, la fenêtre
+  retenue 0.
+- **Le rappel est un filet fragile.** Dans 60 % des cas (167 deadlines sur 279),
+  aucun passage ne tombe dans sa fenêtre de 2 h 30 : il ne corrige donc presque
+  jamais un conseil devenu périmé.
+- **Pour une heure exacte**, il faut un déclencheur externe : un service de cron
+  gratuit qui appelle `POST /repos/{owner}/{repo}/actions/workflows/
+  conseiller-fpl.yml/dispatches` avec un jeton GitHub à portée `actions:write`.
+  Ce jeton est un secret personnel : il n'est pas mis en place ici.
+
+**Régression** : `tests/test_envois.py::CouvertureMesuree` rejoue les 366 heures
+de passage réelles (`tests/fixtures/passages-planificateur.txt.gz`, métadonnées
+publiques de GitHub). Il exige 0 deadline réelle manquée avec la fenêtre
+actuelle, moins de 1 % sur toutes les heures, au moins 2 manquées du soir avec
+l'ancien horaire, et que la fenêtre ne soit jamais plus courte que l'ancienne.

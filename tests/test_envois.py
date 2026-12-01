@@ -12,7 +12,7 @@ Ce qui doit tenir absolument :
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -57,6 +57,19 @@ class Horaires(unittest.TestCase):
         p, r = envois.horaires(datetime(2026, 12, 4, 18, 30, tzinfo=UTC))
         self.assertEqual(_paris(p), "Fri 03:30")
         self.assertEqual(_paris(r), "Fri 17:00")
+
+    def test_deadline_du_samedi_apres_midi_garde_la_veille_20h(self):
+        # Samedi 14 h 30 à Paris : 16 h avant = vendredi 22 h 30, mais l'ancien
+        # horaire ouvrait déjà vendredi 20 h. La fenêtre ne rétrécit jamais.
+        p, r = envois.horaires(datetime(2026, 12, 12, 13, 30, tzinfo=UTC))
+        self.assertEqual(_paris(p), "Fri 20:00")
+        self.assertEqual(_paris(r), "Sat 12:00")
+
+    def test_la_fenetre_n_est_jamais_plus_courte_que_l_ancienne(self):
+        t = datetime(2026, 12, 1, 0, 0, tzinfo=UTC)
+        for _ in range(24 * 14):                       # deux semaines, par demi-heure
+            self.assertLessEqual(envois.horaires(t)[0], _ancien_horaire(t), t)
+            t += timedelta(minutes=30)
 
     def test_deadline_du_samedi_midi_ne_reveille_personne(self):
         # Cas réel de la GW7 : samedi 17/10, 12 h à Paris.
@@ -144,6 +157,17 @@ class Planifier(unittest.TestCase):
         self.assertEqual(conseils(timedelta(hours=7, minutes=30)), ["rien", "rien"])
 
 
+def _ancien_horaire(deadline):
+    """Ouverture du mail principal AVANT A13 : 7 h 30 avant la deadline, avancée
+    à la veille 20 h si elle tombait avant 8 h à Paris."""
+    p = deadline - timedelta(hours=7, minutes=30)
+    local = p.astimezone(envois.PARIS)
+    if local.hour < 8:
+        p = datetime.combine(local.date() - timedelta(days=1), time(20, 0),
+                             tzinfo=envois.PARIS).astimezone(timezone.utc)
+    return p
+
+
 def _passages_reels():
     """Heures de lancement réelles du workflow (366 passages, 28/08 au
     01/12/2026) : métadonnées publiques de GitHub, aucune donnée personnelle."""
@@ -154,16 +178,33 @@ def _passages_reels():
                       for l in f if l.strip())
 
 
-def _part_manquee(passages, fenetre):
-    """Part des deadlines possibles (une toutes les 30 minutes) pour lesquelles
-    aucun passage ne tombe entre l'ouverture de la fenêtre et MARGE_FIN."""
-    t, fin, n, manque = passages[0] + fenetre, passages[-1], 0, 0
-    while t <= fin:
-        if not any(t - fenetre <= r <= t - envois.MARGE_FIN for r in passages):
-            manque += 1
-        n += 1
+def _manques(passages, ouverture, deadlines):
+    """Nombre de deadlines pour lesquelles aucun passage ne tombe entre
+    l'ouverture de la fenêtre et MARGE_FIN avant la deadline."""
+    return sum(not any(ouverture(d) <= r <= d - envois.MARGE_FIN for r in passages)
+               for d in deadlines)
+
+
+def _deadlines_reelles(passages):
+    """Une deadline par jour à chacune des heures réelles de la Premier League
+    (samedi midi, samedi 14 h 30, soirs à 19 h 30, heure de Paris)."""
+    jour = (passages[0] + timedelta(days=2)).date()
+    fin = passages[-1].date()
+    out = []
+    while jour < fin:
+        for h, m in ((12, 0), (14, 30), (19, 30)):
+            out.append(datetime.combine(jour, time(h, m),
+                                        tzinfo=envois.PARIS).astimezone(timezone.utc))
+        jour += timedelta(days=1)
+    return out
+
+
+def _toutes_les_demi_heures(passages):
+    t, out = passages[0] + timedelta(hours=24), []
+    while t <= passages[-1]:
+        out.append(t)
         t += timedelta(minutes=30)
-    return manque / n
+    return out
 
 
 class CouvertureMesuree(unittest.TestCase):
@@ -178,13 +219,26 @@ class CouvertureMesuree(unittest.TestCase):
                         "le cron vise 24 passages par jour ; si GitHub en "
                         "lance de nouveau davantage, la fenêtre peut se resserrer")
 
-    def test_l_ancienne_fenetre_manquait_plus_d_une_deadline_sur_dix(self):
-        self.assertGreater(
-            _part_manquee(_passages_reels(), timedelta(hours=7, minutes=30)), 0.10)
+    def test_l_ancien_horaire_ratait_des_deadlines_du_soir(self):
+        # Mesuré : 3 deadlines à 19 h 30 sur 93. Les samedis n'en ratent aucune.
+        passages = _passages_reels()
+        soirs = [d for d in _deadlines_reelles(passages)
+                 if d.astimezone(envois.PARIS).hour == 19]
+        self.assertGreaterEqual(_manques(passages, _ancien_horaire, soirs), 2)
 
-    def test_la_fenetre_actuelle_manque_moins_de_un_pour_cent(self):
-        self.assertLess(
-            _part_manquee(_passages_reels(), envois.PRINCIPAL_AVANT), 0.01)
+    def test_la_fenetre_actuelle_ne_rate_aucune_deadline_reelle(self):
+        passages = _passages_reels()
+        reelles = _deadlines_reelles(passages)
+        self.assertGreater(len(reelles), 250)
+        self.assertEqual(_manques(passages, lambda d: envois.horaires(d)[0], reelles), 0)
+
+    def test_sur_toute_heure_possible_la_fenetre_manque_moins_d_un_pour_cent(self):
+        passages = _passages_reels()
+        tout = _toutes_les_demi_heures(passages)
+        actuel = _manques(passages, lambda d: envois.horaires(d)[0], tout) / len(tout)
+        ancien = _manques(passages, _ancien_horaire, tout) / len(tout)
+        self.assertLess(actuel, 0.01)
+        self.assertGreater(ancien, 0.05)       # l'ancien horaire : 7,6 % mesurés
 
     def test_la_fenetre_reste_assez_courte_pour_un_conseil_frais(self):
         # Au-delà de 24 h, le mail arrive la veille : ce n'est plus la décision

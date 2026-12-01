@@ -28,9 +28,10 @@ on:
     # Pourquoi pas deux crons « vendredi 12 h » et « vendredi 17 h » : mesuré
     # sur ce dépôt (366 passages, 28/08 au 01/12/2026), le planificateur de
     # GitHub ne lance que 3 à 4 passages par jour au lieu de 24, espacés de 5 h en
-    # médiane et jusqu'à 21 h. Le mail principal est donc une FENÊTRE de 16 h
-    # avant la deadline (fpl_advisor/envois.py), pas une heure : c'est l'heure
-    # RÉELLE de chaque passage qui décide, pas l'heure du cron.
+    # médiane et jusqu'à 21 h. Le mail principal est donc une FENÊTRE qui
+    # s'ouvre au plus tard 16 h avant la deadline (fpl_advisor/envois.py), pas
+    # une heure : c'est l'heure RÉELLE de chaque passage qui décide, pas l'heure
+    # du cron.
     - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
@@ -240,7 +241,7 @@ jobs:
           python3 scripts/envoyer_rapport.py "${ARGS[@]}"
 
       # Un envoi forcé à la main n'entre pas au journal : il ne doit pas
-      # empêcher le mail de 12 h ni le rappel de 17 h.
+      # empêcher le mail principal ni le rappel de 2 h 30 avant la deadline.
       - name: Noter le passage au journal
         if: >-
           steps.plan.outputs.force != 'true' &&
