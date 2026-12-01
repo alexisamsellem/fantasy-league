@@ -8,19 +8,30 @@ conseil se noyait dans sa propre répétition.
 
 La règle, désormais :
 
-  1. PRINCIPAL — un seul mail de décision, 7 h 30 avant la deadline (vendredi
-     12 h, heure de Paris, pour une deadline du vendredi 19 h 30) ;
+  1. PRINCIPAL — un seul mail de décision, au PREMIER passage qui tombe dans les
+     16 dernières heures avant la deadline (vendredi 3 h 30 à Paris pour une
+     deadline du vendredi 19 h 30 ; vendredi 20 h pour une deadline du samedi
+     midi). Ce n'est pas l'heure du mail, c'est l'ouverture de la fenêtre ;
   2. RAPPEL — 2 h 30 avant (vendredi 17 h), le moteur recalcule. Le mail ne
      part QUE si la décision a changé : transfert, capitaine, vice ou onze ;
   3. BILAN — une fois la journée jouée et ses points validés par FPL, un mail
      qui analyse ce qui s'est passé.
 
-Le planificateur GitHub déclenche avec plusieurs heures de retard (mesuré : de
-4 h 30 à 7 h sur les passages des 8 et 9/10). Viser « 12 h pile » avec un cron
-est donc illusoire. Le workflow passe toutes les heures, et c'est CE module
-qui décide si l'heure est venue — d'après la deadline réelle et un journal des
-envois déjà faits. Un passage en retard envoie en retard ; un passage manqué
-est rattrapé par le suivant ; un mail déjà envoyé ne repart jamais.
+Le planificateur GitHub ne tient pas sa promesse. Le workflow est réglé sur un
+passage par heure ; mesuré sur ce dépôt (366 passages, 28/08 au 01/12/2026), il
+en lance 3 à 4 par jour (3,2 sur les 30 derniers jours), espacés de 5 h en médiane et
+jusqu'à 21 h. Avec un mail
+principal visé 7 h 30 avant la deadline, un passage tombait dans cette fenêtre
+dans 82 à 87 % des cas seulement : la GW13 (01/12) n'a eu aucun mail. Avec 16 h,
+la fenêtre manque dans moins de 1 % des cas (0,4 % sur toute la saison, 0 sur
+les 30 derniers jours), pour un préavis médian de 13 h. Plus large (24 h), plus
+aucun manque mais un conseil périmé de près d'un jour : le compromis est à 16 h.
+Le test `tests/test_envois.py::CouvertureMesuree` fige cette mesure.
+
+C'est CE module qui décide si l'heure est venue — d'après la deadline réelle et
+un journal des envois déjà faits. Un passage en retard envoie en retard ; un
+passage manqué est rattrapé par le suivant ; un mail déjà envoyé ne repart
+jamais.
 
 Le journal contient la décision envoyée (noms de joueurs) : c'est une donnée
 personnelle, et une donnée sensible AVANT la deadline (le capitaine prévu). Il
@@ -30,22 +41,20 @@ l'autre par le cache d'Actions, jamais par un commit.
 
 import json
 import os
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 PARIS = ZoneInfo("Europe/Paris")
 JOURNAL = "data/envois/journal.json"
 
-PRINCIPAL_AVANT = timedelta(hours=7, minutes=30)
+# Ouverture de la fenêtre du mail principal (A13). Voir le docstring : 7 h 30
+# manquait 13 à 18 % des deadlines, 16 h moins de 1 %.
+PRINCIPAL_AVANT = timedelta(hours=16)
 RAPPEL_AVANT = timedelta(hours=2, minutes=30)
 # Un mail qui arrive après la deadline ne sert à rien : en dessous de cette
 # marge, on n'envoie plus rien (collecte + calcul prennent quelques minutes).
 MARGE_FIN = timedelta(minutes=20)
-# Un mail principal qui tomberait la nuit (deadline du samedi midi) part la
-# veille au soir plutôt qu'à 4 h 30.
-NUIT_AVANT = 8                 # heure de Paris en dessous de laquelle on avance
-SOIREE = time(20, 0)
 GARDER_GW = 6                  # le journal ne retient que les dernières journées
 
 MOMENTS = ("principal", "rappel")
@@ -68,19 +77,13 @@ def _date(ts):
 # ------------------------------------------------------------- horaires ----
 
 def horaires(deadline):
-    """Deadline (UTC) → (heure du mail principal, heure du rappel), en UTC.
+    """Deadline (UTC) → (ouverture du mail principal, heure du rappel), en UTC.
 
-    Pour une deadline du vendredi 18 h 30 à Londres (19 h 30 à Paris) : 12 h et
-    17 h, heure de Paris, toute la saison — l'écart Paris/Londres ne bouge pas
-    au changement d'heure."""
-    principal = deadline - PRINCIPAL_AVANT
-    rappel = deadline - RAPPEL_AVANT
-    local = principal.astimezone(PARIS)
-    if local.hour < NUIT_AVANT:
-        veille = datetime.combine(local.date() - timedelta(days=1), SOIREE,
-                                  tzinfo=PARIS)
-        principal = veille.astimezone(timezone.utc)
-    return principal, rappel
+    Pour une deadline du vendredi 18 h 30 à Londres (19 h 30 à Paris) : le mail
+    principal s'ouvre à 3 h 30 et le rappel à 17 h, heure de Paris, toute la
+    saison — l'écart Paris/Londres ne bouge pas au changement d'heure. Pour une
+    deadline du samedi midi, il s'ouvre le vendredi à 20 h."""
+    return deadline - PRINCIPAL_AVANT, deadline - RAPPEL_AVANT
 
 
 def prochaine_deadline(events, maintenant):

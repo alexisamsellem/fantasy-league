@@ -46,15 +46,16 @@ VENDREDI = datetime(2026, 10, 23, 17, 30, tzinfo=UTC)   # 19 h 30 à Paris
 
 class Horaires(unittest.TestCase):
 
-    def test_deadline_du_vendredi_soir_donne_12h_et_17h(self):
+    def test_deadline_du_vendredi_soir_ouvre_a_3h30_et_rappelle_a_17h(self):
+        # A13 : le mail principal s'ouvre 16 h avant, il ne part plus à 12 h pile.
         p, r = envois.horaires(VENDREDI)
-        self.assertEqual(_paris(p), "Fri 12:00")
+        self.assertEqual(_paris(p), "Fri 03:30")
         self.assertEqual(_paris(r), "Fri 17:00")
 
     def test_en_hiver_aussi(self):
         # 18 h 30 à Londres = 18:30 UTC en hiver = 19 h 30 à Paris.
         p, r = envois.horaires(datetime(2026, 12, 4, 18, 30, tzinfo=UTC))
-        self.assertEqual(_paris(p), "Fri 12:00")
+        self.assertEqual(_paris(p), "Fri 03:30")
         self.assertEqual(_paris(r), "Fri 17:00")
 
     def test_deadline_du_samedi_midi_ne_reveille_personne(self):
@@ -106,7 +107,7 @@ class Planifier(unittest.TestCase):
         # dans chaque fenêtre, et chaque mail ne part qu'une fois.
         journal = {"gw": {"6": {"bilan": {}}}}
         envoyes = []
-        t = VENDREDI - timedelta(hours=13, minutes=13)   # passages à :17
+        t = VENDREDI - timedelta(hours=17, minutes=13)   # passages à :17
         while t < VENDREDI:
             plan = envois.planifier(_events(VENDREDI), journal, t)
             if plan["conseil"] != "rien":
@@ -116,7 +117,79 @@ class Planifier(unittest.TestCase):
                              maintenant=t)
             t += timedelta(hours=1)
         self.assertEqual([m for m, _ in envoyes], ["principal", "rappel"])
-        self.assertEqual(envoyes[0][1], "Fri 12:17")
+        self.assertEqual(envoyes[0][1], "Fri 04:17")   # premier passage après 3 h 30
+
+    def test_passages_espaces_de_douze_heures_envoient_quand_meme(self):
+        # Le cas de la GW13 (01/12/2026) : le dernier passage tombe 10 h 30 avant
+        # la deadline, puis plus rien. Avec l'ancienne fenêtre de 7 h 30 (et
+        # son rappel de secours à 2 h 30), aucun mail ne part. Avec 16 h, le
+        # passage de l'aube envoie.
+        from unittest import mock
+        passages = [VENDREDI - timedelta(hours=h) for h in (20, 10.5)]
+
+        def conseils(fenetre):
+            journal = {"gw": {"6": {"bilan": {}}}}
+            sortie = []
+            with mock.patch.object(envois, "PRINCIPAL_AVANT", fenetre):
+                for t in passages:
+                    c = envois.planifier(_events(VENDREDI), journal, t)["conseil"]
+                    if c != "rien":
+                        envois.noter(journal, 7, c, True,
+                                     {"capitaine": "X"} if c == "principal" else None,
+                                     maintenant=t)
+                    sortie.append(c)
+            return sortie
+
+        self.assertEqual(conseils(timedelta(hours=16)), ["rien", "principal"])
+        self.assertEqual(conseils(timedelta(hours=7, minutes=30)), ["rien", "rien"])
+
+
+def _passages_reels():
+    """Heures de lancement réelles du workflow (366 passages, 28/08 au
+    01/12/2026) : métadonnées publiques de GitHub, aucune donnée personnelle."""
+    import gzip
+    chemin = Path(__file__).resolve().parent / "fixtures" / "passages-planificateur.txt.gz"
+    with gzip.open(chemin, "rt") as f:
+        return sorted(datetime.fromisoformat(l.strip().replace("Z", "+00:00"))
+                      for l in f if l.strip())
+
+
+def _part_manquee(passages, fenetre):
+    """Part des deadlines possibles (une toutes les 30 minutes) pour lesquelles
+    aucun passage ne tombe entre l'ouverture de la fenêtre et MARGE_FIN."""
+    t, fin, n, manque = passages[0] + fenetre, passages[-1], 0, 0
+    while t <= fin:
+        if not any(t - fenetre <= r <= t - envois.MARGE_FIN for r in passages):
+            manque += 1
+        n += 1
+        t += timedelta(minutes=30)
+    return manque / n
+
+
+class CouvertureMesuree(unittest.TestCase):
+    """A13 : la fenêtre du mail principal est dimensionnée sur le comportement
+    RÉEL du planificateur GitHub, pas sur celui qu'on lui souhaite."""
+
+    def test_le_planificateur_ne_tient_pas_sa_promesse(self):
+        passages = _passages_reels()
+        self.assertGreater(len(passages), 300)
+        jours = (passages[-1] - passages[0]).total_seconds() / 86400
+        self.assertLess(len(passages) / jours, 6,
+                        "le cron vise 24 passages par jour ; si GitHub en "
+                        "lance de nouveau davantage, la fenêtre peut se resserrer")
+
+    def test_l_ancienne_fenetre_manquait_plus_d_une_deadline_sur_dix(self):
+        self.assertGreater(
+            _part_manquee(_passages_reels(), timedelta(hours=7, minutes=30)), 0.10)
+
+    def test_la_fenetre_actuelle_manque_moins_de_un_pour_cent(self):
+        self.assertLess(
+            _part_manquee(_passages_reels(), envois.PRINCIPAL_AVANT), 0.01)
+
+    def test_la_fenetre_reste_assez_courte_pour_un_conseil_frais(self):
+        # Au-delà de 24 h, le mail arrive la veille : ce n'est plus la décision
+        # de la semaine, c'est un brouillon.
+        self.assertLessEqual(envois.PRINCIPAL_AVANT, timedelta(hours=24))
 
 
 class Bilan(unittest.TestCase):

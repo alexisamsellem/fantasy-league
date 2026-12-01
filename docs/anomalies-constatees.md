@@ -580,3 +580,60 @@ second.
 **Régression** : `tests/test_chips.py`. Il fige les fenêtres, la marge, l'urgence
 et les chips perdus, l'horizon coupé à la fin de fenêtre, la priorité au double
 match et l'unicité de la consigne « jouer ».
+
+## A13 — Le mail de décision manquait une deadline sur six — CORRIGÉ
+
+**Constaté le** 01/12/2026 : aucun mail pour la GW13. Aucun passage du workflow
+entre 8 h 00 et 19 h 16 (Paris), pour une deadline à 19 h 30. Pour la
+GW12 (27/11), le mail est parti à 16 h 15, soit 4 h 15 après l'heure prévue.
+**Sévérité** : haute pour l'usage — un conseil qui arrive après la deadline ne
+sert à rien.
+
+**Cause mesurée.** Le workflow est réglé sur un passage par heure
+(`cron: "17 * * * *"`). GitHub n'en lance que **3 à 4 par jour** (366 passages
+planifiés du 28/08 au 01/12/2026, soit 3,2 par jour sur les 30 derniers jours) :
+
+| Écart entre deux passages | Occurrences |
+|---|---|
+| 1 h 30 à 3 h | 50 |
+| 3 h à 6 h | 181 |
+| 6 h à 12 h | 86 |
+| plus de 12 h | 48 (maximum : 21 h) |
+
+Le mail principal n'était dû que 7 h 30 avant la deadline, avec le rappel de
+secours à 2 h 30. Un passage devait donc tomber dans cette fenêtre. Mesuré sur
+l'historique (une deadline simulée toutes les 30 minutes) :
+
+| Fenêtre | Deadlines sans mail (toute la saison) | 30 derniers jours | Préavis médian |
+|---|---|---|---|
+| 7 h 30 (avant) | 18,5 % | 13,3 % | 5,0 h |
+| 12 h | 5,2 % | 0,6 % | 9,0 h |
+| **16 h (retenue)** | **0,4 %** | **0,0 %** | **12,9 h** |
+| 24 h | 0,0 % | 0,0 % | 20,9 h |
+
+**Correction.** `PRINCIPAL_AVANT` passe de 7 h 30 à 16 h
+(`fpl_advisor/envois.py`) : le mail principal part au premier passage de ces
+16 heures. 24 h supprimerait tout manque, mais le conseil arriverait la
+veille. Le rappel (2 h 30 avant) vérifie ensuite que la décision n'a pas
+changé, quand un passage tombe dans sa fenêtre. L'ancien décalage « la veille
+à 20 h » pour les deadlines de samedi midi n'a plus lieu d'être : 16 h avant
+midi donne déjà vendredi 20 h.
+
+**Ce que ça change pour le lecteur.** Le mail n'arrive plus à 12 h pile, mais
+au premier passage après 3 h 30 (deadline du vendredi 19 h 30), donc
+généralement le matin. Il porte des données vieilles de quelques heures de plus.
+Le rappel est le seul filet de fraîcheur, et il dépend lui aussi d'un passage.
+
+**Ce que ça ne règle pas.** Le planificateur reste irrégulier : un seul
+passage manqué dans la fenêtre suffit à retomber dans le cas précédent
+(0,4 % mesuré). Pour une heure exacte, il faut un déclencheur externe : un
+service de cron gratuit qui appelle `POST /repos/{owner}/{repo}/actions/
+workflows/conseiller-fpl.yml/dispatches` avec un jeton GitHub à portée
+`actions:write`. Ce jeton est un secret personnel : il n'est pas mis en place
+ici.
+
+**Régression** : `tests/test_envois.py::CouvertureMesuree` rejoue les 366
+heures de passage réelles (`tests/fixtures/passages-planificateur.txt.gz`,
+métadonnées publiques de GitHub) et exige moins de 1 % de deadlines sans mail,
+tout en exigeant que l'ancienne fenêtre en manque plus de 10 % : si GitHub
+redevient fiable, ou si quelqu'un resserre la fenêtre, le test le dit.

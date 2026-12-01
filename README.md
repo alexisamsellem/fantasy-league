@@ -81,9 +81,12 @@ passe toutes les heures, mais un portier (`scripts/envois.py`, une seule
 requête) l'arrête aussitôt tant qu'aucun mail n'est dû. Trois mails par
 journée, au plus :
 
-1. **le mail de décision**, 7 h 30 avant la deadline — vendredi 12 h à Paris
-   pour une deadline du vendredi 19 h 30. S'il tombait avant 8 h (deadline du
-   samedi midi), il part la veille à 20 h ;
+1. **le mail de décision**, au premier passage qui tombe dans les 16 heures
+   avant la deadline : vendredi 3 h 30 pour une deadline du vendredi 19 h 30,
+   vendredi 20 h pour une deadline du samedi midi. C'est l'ouverture d'une
+   fenêtre, pas une heure fixe : GitHub ne lance en réalité que 3 à 4 passages par
+   jour (voir plus bas), et une fenêtre de 7 h 30 manquait 13 à 18 % des
+   deadlines ;
 2. **le rappel**, 2 h 30 avant — vendredi 17 h. Le moteur recalcule, et le
    mail ne part QUE si la décision a changé (transfert, capitaine, vice ou
    onze). Il s'ouvre alors sur « ça a changé depuis le premier mail » ;
@@ -92,11 +95,14 @@ journée, au plus :
    transfert, le banc, le prévu face au réel, les classements, et la note du
    moteur (calibration, versée sous `calibrations/`).
 
-Pourquoi un passage par heure plutôt que deux crons à 12 h et 17 h : le
-planificateur de GitHub part avec plusieurs heures de retard (4 h 30 à 7 h
-mesurées les 8 et 9/10). C'est l'heure réelle du passage, comparée à la
-deadline, qui décide ; un journal des envois (dans le cache d'Actions, jamais
-dans Git) empêche qu'un mail reparte.
+Pourquoi une fenêtre de 16 h plutôt qu'un cron à heure fixe : le planificateur
+de GitHub est réglé ici sur un passage par heure et en lance 3 à 4 par jour, espacés
+de 5 h en médiane et jusqu'à 21 h (366 passages mesurés, 28/08 au 01/12/2026). C'est
+l'heure réelle du passage, comparée à la deadline, qui décide ; un journal des
+envois (dans le cache d'Actions, jamais dans Git) empêche qu'un mail reparte.
+Mesuré sur cet historique : la part des deadlines sans mail est de 13 à 18 % avec
+7 h 30, de 0,4 % avec 16 h, pour un préavis médian de 13 h. Pour un envoi à heure
+exacte, il faudrait un déclencheur externe (voir `docs/anomalies-constatees.md`, A13).
 
 Le mail lui-même est court : la décision en tête, puis POURQUOI, dans l'ordre —
 quel fait a produit quelle conséquence. Le rapport Markdown complet (douze
