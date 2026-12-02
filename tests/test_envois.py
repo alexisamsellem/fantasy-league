@@ -12,7 +12,7 @@ Ce qui doit tenir absolument :
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -46,16 +46,30 @@ VENDREDI = datetime(2026, 10, 23, 17, 30, tzinfo=UTC)   # 19 h 30 à Paris
 
 class Horaires(unittest.TestCase):
 
-    def test_deadline_du_vendredi_soir_donne_12h_et_17h(self):
+    def test_deadline_du_vendredi_soir_ouvre_a_3h30_et_rappelle_a_17h(self):
+        # A13 : le mail principal s'ouvre 16 h avant, il ne part plus à 12 h pile.
         p, r = envois.horaires(VENDREDI)
-        self.assertEqual(_paris(p), "Fri 12:00")
+        self.assertEqual(_paris(p), "Fri 03:30")
         self.assertEqual(_paris(r), "Fri 17:00")
 
     def test_en_hiver_aussi(self):
         # 18 h 30 à Londres = 18:30 UTC en hiver = 19 h 30 à Paris.
         p, r = envois.horaires(datetime(2026, 12, 4, 18, 30, tzinfo=UTC))
-        self.assertEqual(_paris(p), "Fri 12:00")
+        self.assertEqual(_paris(p), "Fri 03:30")
         self.assertEqual(_paris(r), "Fri 17:00")
+
+    def test_deadline_du_samedi_apres_midi_garde_la_veille_20h(self):
+        # Samedi 14 h 30 à Paris : 16 h avant = vendredi 22 h 30, mais l'ancien
+        # horaire ouvrait déjà vendredi 20 h. La fenêtre ne rétrécit jamais.
+        p, r = envois.horaires(datetime(2026, 12, 12, 13, 30, tzinfo=UTC))
+        self.assertEqual(_paris(p), "Fri 20:00")
+        self.assertEqual(_paris(r), "Sat 12:00")
+
+    def test_la_fenetre_n_est_jamais_plus_courte_que_l_ancienne(self):
+        t = datetime(2026, 12, 1, 0, 0, tzinfo=UTC)
+        for _ in range(24 * 14):                       # deux semaines, par demi-heure
+            self.assertLessEqual(envois.horaires(t)[0], _ancien_horaire(t), t)
+            t += timedelta(minutes=30)
 
     def test_deadline_du_samedi_midi_ne_reveille_personne(self):
         # Cas réel de la GW7 : samedi 17/10, 12 h à Paris.
@@ -106,7 +120,7 @@ class Planifier(unittest.TestCase):
         # dans chaque fenêtre, et chaque mail ne part qu'une fois.
         journal = {"gw": {"6": {"bilan": {}}}}
         envoyes = []
-        t = VENDREDI - timedelta(hours=13, minutes=13)   # passages à :17
+        t = VENDREDI - timedelta(hours=17, minutes=13)   # passages à :17
         while t < VENDREDI:
             plan = envois.planifier(_events(VENDREDI), journal, t)
             if plan["conseil"] != "rien":
@@ -116,7 +130,120 @@ class Planifier(unittest.TestCase):
                              maintenant=t)
             t += timedelta(hours=1)
         self.assertEqual([m for m, _ in envoyes], ["principal", "rappel"])
-        self.assertEqual(envoyes[0][1], "Fri 12:17")
+        self.assertEqual(envoyes[0][1], "Fri 04:17")   # premier passage après 3 h 30
+
+    def test_passages_espaces_de_douze_heures_envoient_quand_meme(self):
+        # Le cas de la GW13 (01/12/2026) : le dernier passage tombe 10 h 30 avant
+        # la deadline, puis plus rien. Avec l'ancienne fenêtre de 7 h 30 (et
+        # son rappel de secours à 2 h 30), aucun mail ne part. Avec 16 h, le
+        # passage de l'aube envoie.
+        from unittest import mock
+        passages = [VENDREDI - timedelta(hours=h) for h in (20, 10.5)]
+
+        def conseils(fenetre):
+            journal = {"gw": {"6": {"bilan": {}}}}
+            sortie = []
+            with mock.patch.object(envois, "PRINCIPAL_AVANT", fenetre):
+                for t in passages:
+                    c = envois.planifier(_events(VENDREDI), journal, t)["conseil"]
+                    if c != "rien":
+                        envois.noter(journal, 7, c, True,
+                                     {"capitaine": "X"} if c == "principal" else None,
+                                     maintenant=t)
+                    sortie.append(c)
+            return sortie
+
+        self.assertEqual(conseils(timedelta(hours=16)), ["rien", "principal"])
+        self.assertEqual(conseils(timedelta(hours=7, minutes=30)), ["rien", "rien"])
+
+
+def _ancien_horaire(deadline):
+    """Ouverture du mail principal AVANT A13 : 7 h 30 avant la deadline, avancée
+    à la veille 20 h si elle tombait avant 8 h à Paris."""
+    p = deadline - timedelta(hours=7, minutes=30)
+    local = p.astimezone(envois.PARIS)
+    if local.hour < 8:
+        p = datetime.combine(local.date() - timedelta(days=1), time(20, 0),
+                             tzinfo=envois.PARIS).astimezone(timezone.utc)
+    return p
+
+
+def _passages_reels():
+    """Heures de lancement réelles du workflow (366 passages, 28/08 au
+    01/12/2026) : métadonnées publiques de GitHub, aucune donnée personnelle."""
+    import gzip
+    chemin = Path(__file__).resolve().parent / "fixtures" / "passages-planificateur.txt.gz"
+    with gzip.open(chemin, "rt") as f:
+        return sorted(datetime.fromisoformat(l.strip().replace("Z", "+00:00"))
+                      for l in f if l.strip())
+
+
+def _manques(passages, ouverture, deadlines):
+    """Nombre de deadlines pour lesquelles aucun passage ne tombe entre
+    l'ouverture de la fenêtre et MARGE_FIN avant la deadline."""
+    return sum(not any(ouverture(d) <= r <= d - envois.MARGE_FIN for r in passages)
+               for d in deadlines)
+
+
+def _deadlines_reelles(passages):
+    """Une deadline par jour à chacune des heures réelles de la Premier League
+    (samedi midi, samedi 14 h 30, soirs à 19 h 30, heure de Paris)."""
+    jour = (passages[0] + timedelta(days=2)).date()
+    fin = passages[-1].date()
+    out = []
+    while jour < fin:
+        for h, m in ((12, 0), (14, 30), (19, 30)):
+            out.append(datetime.combine(jour, time(h, m),
+                                        tzinfo=envois.PARIS).astimezone(timezone.utc))
+        jour += timedelta(days=1)
+    return out
+
+
+def _toutes_les_demi_heures(passages):
+    t, out = passages[0] + timedelta(hours=24), []
+    while t <= passages[-1]:
+        out.append(t)
+        t += timedelta(minutes=30)
+    return out
+
+
+class CouvertureMesuree(unittest.TestCase):
+    """A13 : la fenêtre du mail principal est dimensionnée sur le comportement
+    RÉEL du planificateur GitHub, pas sur celui qu'on lui souhaite."""
+
+    def test_le_planificateur_ne_tient_pas_sa_promesse(self):
+        passages = _passages_reels()
+        self.assertGreater(len(passages), 300)
+        jours = (passages[-1] - passages[0]).total_seconds() / 86400
+        self.assertLess(len(passages) / jours, 6,
+                        "le cron vise 24 passages par jour ; si GitHub en "
+                        "lance de nouveau davantage, la fenêtre peut se resserrer")
+
+    def test_l_ancien_horaire_ratait_des_deadlines_du_soir(self):
+        # Mesuré : 3 deadlines à 19 h 30 sur 93. Les samedis n'en ratent aucune.
+        passages = _passages_reels()
+        soirs = [d for d in _deadlines_reelles(passages)
+                 if d.astimezone(envois.PARIS).hour == 19]
+        self.assertGreaterEqual(_manques(passages, _ancien_horaire, soirs), 2)
+
+    def test_la_fenetre_actuelle_ne_rate_aucune_deadline_reelle(self):
+        passages = _passages_reels()
+        reelles = _deadlines_reelles(passages)
+        self.assertGreater(len(reelles), 250)
+        self.assertEqual(_manques(passages, lambda d: envois.horaires(d)[0], reelles), 0)
+
+    def test_sur_toute_heure_possible_la_fenetre_manque_moins_d_un_pour_cent(self):
+        passages = _passages_reels()
+        tout = _toutes_les_demi_heures(passages)
+        actuel = _manques(passages, lambda d: envois.horaires(d)[0], tout) / len(tout)
+        ancien = _manques(passages, _ancien_horaire, tout) / len(tout)
+        self.assertLess(actuel, 0.01)
+        self.assertGreater(ancien, 0.05)       # l'ancien horaire : 7,6 % mesurés
+
+    def test_la_fenetre_reste_assez_courte_pour_un_conseil_frais(self):
+        # Au-delà de 24 h, le mail arrive la veille : ce n'est plus la décision
+        # de la semaine, c'est un brouillon.
+        self.assertLessEqual(envois.PRINCIPAL_AVANT, timedelta(hours=24))
 
 
 class Bilan(unittest.TestCase):
