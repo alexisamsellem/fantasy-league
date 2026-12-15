@@ -15,19 +15,17 @@ séparément donnerait une stabilité fausse.
 from .squad import armband, pick_xi
 from .transfers import transfer_scan
 
-MARKET_PER_POSITION = 15   # présélection du marché pour le scan de transfert
-
 
 def _at_gw(row, gw):
     """Ligne de contrat vue à une GW : `ep` devient l'EP de cette GW seule."""
     return dict(row, ep=row["eps"][gw])
 
 
-def shortlist(rows, squad_ids, gw, per_position=MARKET_PER_POSITION):
+def shortlist(rows, squad_ids, gw, per_position=None):
     """Présélection du marché : meilleurs EP de la GW de décision, par poste.
 
-    Une présélection, pas un optimum : le scan d'échange qui suit est un
-    voisinage un-pour-un, il n'a pas vocation à explorer tout le marché."""
+    Sans limite explicite, tout le marché participe au scan un-pour-un.
+    Le tri sur la première GW ne sert alors qu’à départager les égalités."""
     ranked = sorted((_at_gw(r, gw) for r in rows if r["id"] not in squad_ids),
                     key=lambda r: -r["ep"])
     out = []
@@ -36,7 +34,8 @@ def shortlist(rows, squad_ids, gw, per_position=MARKET_PER_POSITION):
     return out
 
 
-def weekly_decision(rows, squad_ids, bank, gws, per_position=MARKET_PER_POSITION):
+def weekly_decision(rows, squad_ids, bank, gws, per_position=None,
+                    selling_prices=None):
     """XI, banc, brassard et arbitrage de transfert pour la GW `gws[0]`.
 
     `rows` : lignes du contrat sous UN scénario (`ProjectionSet.rows_for`).
@@ -52,6 +51,9 @@ def weekly_decision(rows, squad_ids, bank, gws, per_position=MARKET_PER_POSITION
     missing = [pid for pid in squad_ids if pid not in by_id]
     squad = [_at_gw(by_id[pid], gw) for pid in squad_ids if pid in by_id]
 
+    for player in squad:
+        if selling_prices and player["id"] in selling_prices:
+            player["selling_price"] = selling_prices[player["id"]]
     xi, bench = pick_xi(squad)
     band = armband(xi)
 
@@ -77,11 +79,14 @@ def weekly_decision(rows, squad_ids, bank, gws, per_position=MARKET_PER_POSITION
         apres = {"squad": squad_apres, "xi": xi_a, "bench": bench_a,
                  "armband": band_a, "out": top["out"], "in": top["in"],
                  "captain_change": band_a["captain"]["id"] != band["captain"]["id"],
+                 "vice_change": band_a["vice"]["id"] != band["vice"]["id"],
                  "xi_in": [p["id"] for p in xi_a
                            if p["id"] not in {x["id"] for x in xi}],
                  "xi_out": [p["id"] for p in xi
                             if p["id"] not in {x["id"] for x in xi_a}]}
 
+    final_band = apres["armband"] if apres else band
+    final_xi = apres["xi"] if apres else xi
     return {
         "gw": gw, "horizon": list(gws),
         "squad": squad, "xi": xi, "bench": bench, "armband": band,
@@ -89,8 +94,8 @@ def weekly_decision(rows, squad_ids, bank, gws, per_position=MARKET_PER_POSITION
         "transfer": transfer, "horizon_eps": horizon_eps,
         "market_size": len(market), "missing_ids": missing,
         # Empreinte comparable d'un scénario à l'autre (voir evaluation).
-        "captain_id": band["captain"]["id"],
-        "xi_ids": {p["id"] for p in xi},
+        "captain_id": final_band["captain"]["id"],
+        "xi_ids": {p["id"] for p in final_xi},
         "decision": transfer["decision"],
         # Le couple n'est comparable entre scénarios que s'il est RECOMMANDÉ :
         # sous « conserver », deux meilleurs candidats sous le seuil qui

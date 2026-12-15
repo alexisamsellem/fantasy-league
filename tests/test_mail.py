@@ -101,7 +101,11 @@ class SujetTests(unittest.TestCase):
         c = _rec_avec_transfert()["transfer"]["candidates"][0]
         self.assertIn(c["out"]["web_name"], s)
         self.assertIn(c["in"]["web_name"], s)
-        self.assertIn(_rec_avec_transfert()["armband"]["captain"]["web_name"], s)
+        rec = _rec_avec_transfert()
+        attendu = rec["apres_transfert"]["armband"]["captain"]["web_name"]
+        self.assertNotEqual(rec["armband"]["captain"]["web_name"], attendu)
+        self.assertIn(f"{attendu} capitaine", s)
+        self.assertIn(f"{attendu} porte le brassard", [t for t, _ in mail.chaine(rec)])
 
     def test_sans_transfert_le_sujet_le_dit(self):
         self.assertIn("on garde tout", mail.sujet(_rec()))

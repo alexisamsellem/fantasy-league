@@ -362,6 +362,10 @@ def _squad_up_to_date(facts):
     signale : ni le XI, ni le brassard, ni l'arbitrage ne porteraient sur la
     bonne équipe. Il n'y a pas de rattrapage possible en lecture seule — le
     seul remède est de lancer le conseiller AVANT de transférer."""
+    if facts.get("temporary_squad"):
+        return Check("effectif_a_jour", BLOCKED,
+                     "Les derniers picks sont ceux du free hit. L'effectif "
+                     "temporaire et sa banque ne sont plus utilisables.")
     n = facts.get("already_transferred")
     pick_gw = facts.get("pick_gw")
     if n is None:
@@ -374,7 +378,8 @@ def _squad_up_to_date(facts):
                      "les décisions ci-dessous portent sur une équipe périmée. "
                      "Lancer le conseiller AVANT de transférer dans l'app")
     return Check("effectif_a_jour", ACCEPTED,
-                 f"{origine}, aucun transfert enregistré depuis pour la GW à venir")
+                 f"{origine}, aucun mouvement visible. Les transferts de la GW "
+                 "à venir peuvent rester invisibles jusqu’à la deadline")
 
 
 def _agreement(key, agree, total, label, block_below=SCENARIO_AGREE_BLOCK):

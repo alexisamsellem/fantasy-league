@@ -16,7 +16,9 @@ def pick_xi(squad):
     Retourne (xi, banc) — banc = [GB remplaçant, puis champs par priorité]."""
     by_pos = {t: sorted((p for p in squad if p["element_type"] == t),
                         key=lambda p: -p["ep"]) for t in (1, 2, 3, 4)}
-    best, best_score = None, -1.0
+    if not by_pos[1]:
+        raise ValueError("aucune formation FPL légale sans gardien")
+    best, best_score = None, float("-inf")
     for d, m, f in FORMATIONS:
         if len(by_pos[2]) < d or len(by_pos[3]) < m or len(by_pos[4]) < f:
             continue
@@ -33,7 +35,10 @@ def pick_xi(squad):
     bench_gk = [p for p in by_pos[1][1:] if p["id"] not in xi_ids]
     bench_out = sorted((p for p in squad
                         if p["id"] not in xi_ids and p["element_type"] != 1),
-                       key=lambda p: -(p["p_play"] * p["ep"]))
+                       # EP contient déjà la probabilité de jouer. Le rang ne
+                       # départage deux remplaçants que si les deux jouent.
+                       key=lambda p: (-p["ep"] / p["p_play"] if p["p_play"]
+                                      else float("inf")))
     return best, bench_gk + bench_out
 
 
@@ -42,17 +47,11 @@ def armband(xi):
     E = EP_c + P(M_c = 0) × EP_v, joueurs supposés indépendants [H].
     Règle FPL exacte : le vice n'est doublé que si le capitaine joue 0 minute."""
     ranked = sorted(xi, key=lambda p: -p["ep"])
-    best = None
-    for c in ranked[:5]:
-        for v in ranked[:6]:
-            if v["id"] == c["id"]:
-                continue
-            ev = c["ep"] + c["p0"] * v["ep"]
-            if best is None or ev > best["ev"]:
-                best = {"captain": c, "vice": v, "ev": ev}
-    alts = []
-    for c in ranked[:4]:
-        v = next(p for p in ranked if p["id"] != c["id"])
-        alts.append({"captain": c, "vice": v, "ev": c["ep"] + c["p0"] * v["ep"]})
-    best["alternatives"] = alts
-    return best
+    # Pour chaque capitaine, le coefficient de EP_vice est positif ou nul.
+    # Le meilleur autre EP suffit. Même optimum que les 110 couples ordonnés.
+    options = []
+    for c in ranked:
+        v = ranked[1] if c is ranked[0] else ranked[0]
+        options.append({"captain": c, "vice": v, "ev": c["ep"] + c["p0"] * v["ep"]})
+    options.sort(key=lambda a: -a["ev"])
+    return dict(options[0], alternatives=options[:4])

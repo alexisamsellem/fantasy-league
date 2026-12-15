@@ -30,7 +30,8 @@ def build_recommendation(parsed, now=None, freeze_to=None):
     rec = weekly.build_from_contract(
         contract, squad_ids, bank, now=now,
         already_transferred=weekly.pending_transfers(parsed, contract.gw),
-        pick_gw=parsed.get("last_closed_gw"))
+        pick_gw=parsed.get("last_closed_gw"), selling_prices=weekly.selling_prices(parsed),
+        temporary_squad=parsed["my"]["picks"].get("active_chip") == "freehit")
     rec["frozen_projections"] = str(frozen) if frozen else None
 
     # Chips (A12) : ce qui reste à jouer, et quand. Les chips joués sont une

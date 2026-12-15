@@ -56,7 +56,7 @@ def _advise(parsed, data_dir, freeze_to=None, moment=None,
         envois.sortie(envoyer="true" if envoyer else "false")
     path = write_report(rec, data_dir)
     html, texte = write_email(rec, data_dir)
-    band, v = rec["armband"], rec["verdict"]
+    band, v = (rec.get("apres_transfert") or rec)["armband"], rec["verdict"]
     if rec.get("frozen_projections"):
         print(f"Projections figées : {rec['frozen_projections']}")
     print(f"Rapport : {path}")

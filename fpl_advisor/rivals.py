@@ -63,8 +63,8 @@ def conduite(ecart, gw_restantes):
 
 
 def _exposure(rivals, elements, my_ids):
-    """EO locale : part des rivaux possédant chaque joueur, capitaine compté
-    double. Retourne (table, n_rivaux_avec_picks)."""
+    """EO locale réalisée : multiplicateur moyen des points, banc et chips
+    compris. Sans multiplicateur, approximation des anciens snapshots. Retourne (table, n_rivaux_avec_picks)."""
     with_picks = {rid: r for rid, r in rivals.items()
                   if r.get("picks") and r["picks"].get("picks")}
     n = len(with_picks)
@@ -74,8 +74,13 @@ def _exposure(rivals, elements, my_ids):
     for r in with_picks.values():
         for pk in r["picks"]["picks"]:
             el = pk["element"]
-            counts[el] = counts.get(el, 0) + (2 if pk.get("is_captain") else 1)
-            if pk.get("is_captain"):
+            weight = pk.get("multiplier")
+            if weight is None:
+                weight = 2 if pk.get("is_captain") else 1
+            if not weight:
+                continue
+            counts[el] = counts.get(el, 0) + weight
+            if weight >= 2:
                 cap_counts[el] = cap_counts.get(el, 0) + 1
     table = []
     for el, c in sorted(counts.items(), key=lambda kv: -kv[1]):
@@ -152,10 +157,9 @@ def phrase_arbitrage(vues):
         return None
     if arb["mesure"]:
         return (f"Arbitrage entre ligues : {arb['conduite'].upper()}, dicté par "
-                f"« {arb['ligue']} ». Une seule équipe sert toutes les ligues ; "
-                "à ce stade de la saison, parier coûte plus de chances dans la "
-                "ligue où l'on peut gagner sans parier qu'il n'en rapporte "
-                "ailleurs (mesuré, A11).")
+                f"« {arb['ligue']} » selon les hypothèses de la simulation A11. "
+                "Le résultat dépend du coût et du risque des choix. Priorité "
+                "à la ligue que tu souhaites gagner.")
     return ("Les ligues demandent des conduites différentes et l'arbitrage "
             "n'est pas mesuré à ce stade de la saison : choisis la ligue "
             "prioritaire.")
@@ -198,7 +202,7 @@ def _posture(st, gw_restantes=None):
     else:
         regle = ("PARIER, modérément : un ou deux différentiels dans "
                  "l'effectif, jamais au brassard")
-    return f"{situation} — {regle}"
+    return f"{situation} — {regle} (scénario A11, gain incertain)"
 
 
 def league_view(parsed, league):

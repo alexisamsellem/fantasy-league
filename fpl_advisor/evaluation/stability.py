@@ -67,6 +67,7 @@ def decision_stability(contract, backend, squad_ids, bank, reference="central"):
     for name in contract.scenario_names:
         d = per_scenario[name]
         meta = contract.scenarios_meta.get(name, {})
+        band = (d.get("apres_transfert") or d)["armband"]
         same_captain = d["captain_id"] == ref["captain_id"]
         same_decision = d["decision"] == ref["decision"]
         # Le couple exact ne se compare que si les deux scénarios transfèrent.
@@ -81,8 +82,8 @@ def decision_stability(contract, backend, squad_ids, bank, reference="central"):
             "name": name, "label": meta.get("label", name),
             "note": meta.get("note", ""),
             "captain_id": d["captain_id"],
-            "captain_name": d["armband"]["captain"]["web_name"],
-            "captain_ep": d["armband"]["captain"]["ep"],
+            "captain_name": band["captain"]["web_name"],
+            "captain_ep": band["captain"]["ep"],
             "decision": d["decision"],
             "swap_label": (f"{top['out']['web_name']} → {top['in']['web_name']} "
                            f"(+{top['delta3']:.2f})") if top else "—",

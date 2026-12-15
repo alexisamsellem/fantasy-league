@@ -96,7 +96,7 @@ def _bench_lines(bench, titre="Banc (dans l'ordre)"):
         lines.append(f"| {i} | {r['web_name']} | {POS[r['element_type']]} | "
                      f"{r['ep']:.2f} | {_pct(r['p_play'])} |")
     lines.append("\nOrdre du banc : remplaçants de champ classés par "
-                 "P(jouer) × EP ; le gardien remplaçant occupe le premier slot dédié.")
+                 "EP conditionnelle à une apparition (EP / P(jouer)). Le gardien a son propre rang.")
     return lines
 
 
@@ -180,13 +180,15 @@ def _apres_transfert_lines(ap, teams):
     for r in ap["xi_in"]:
         mouvements.append(f"**{r['web_name']}** entre dans le onze")
     for r in ap["xi_out"]:
+        if r["id"] == ap["out"]["id"]:
+            continue
         mouvements.append(f"**{r['web_name']}** passe sur le banc")
     if mouvements:
         lines.append("\nCe que l'échange change dans le onze : "
                      + " ; ".join(mouvements) + ".")
     lines += _bench_lines(ap["bench"], titre="Banc après transfert (dans l'ordre)")
     b = ap["armband"]
-    if ap["captain_change"]:
+    if ap["captain_change"] or ap.get("vice_change"):
         lines.append(
             f"\n> **LE BRASSARD CHANGE AVEC CE TRANSFERT** : capitaine "
             f"**{b['captain']['web_name']}**, vice **{b['vice']['web_name']}** "
@@ -261,10 +263,9 @@ def _league_lines(rec):
     if not vues:
         return []
     lines = ["\n## Mini-ligues — exposition connue des rivaux",
-             "\nL'EO locale compte le capitaine double : elle peut dépasser "
-             "100 %. Un joueur à forte EO que je ne possède pas est une "
-             "position courte contre la ligue ; un joueur à faible EO que je "
-             "possède est un pari contre elle."]
+             "\nL'EO locale mesure le multiplicateur moyen des points chez "
+             "les rivaux (banc et chips compris). Sans multiplicateurs publics, "
+             "elle est approximée par la possession avec capitaine doublé."]
     for v in vues:
         lines += _une_ligue_lines(v)
 
@@ -345,8 +346,8 @@ def render(rec):
             "meilleures projections, pas par un autre optimiseur.")
 
     # Synthèse
-    band, tr = rec["armband"], rec["transfer"]
     ap = rec.get("apres_transfert")
+    band, tr = (ap or rec)["armband"], rec["transfer"]
     d, m, f = (sum(1 for p in rec["xi"] if p["element_type"] == t) for t in (2, 3, 4))
     forme = f"**{d}-{m}-{f}**"
     if ap:
@@ -358,7 +359,7 @@ def render(rec):
         "\n## Synthèse",
         f"- Formation : {forme}",
         f"- Capitaine : **{band['captain']['web_name']}** ; vice : "
-        f"**{band['vice']['web_name']}**",
+        f"**{band['vice']['web_name']}**" + (" après transfert" if ap else ""),
         f"- Transfert : **{tr['decision'].upper()}**"
         + (f" — {tr['candidates'][0]['out']['web_name']} → "
            f"{tr['candidates'][0]['in']['web_name']} "
@@ -374,6 +375,10 @@ def render(rec):
     lines += _xi_lines(rec["xi"], teams, title=titre_xi)
     lines += _minutes_lines(rec["xi"])
     lines += _bench_lines(rec["bench"])
+    if ap:
+        avant = rec["armband"]
+        lines.append(f"\nSi tu conserves, capitaine **{avant['captain']['web_name']}**, "
+                     f"vice **{avant['vice']['web_name']}**.")
     lines += _apres_transfert_lines(ap, teams)
     lines += _armband_lines(band)
     lines += _scenario_lines(rec)
@@ -394,26 +399,25 @@ def render(rec):
         for cnd in tr["candidates"]:
             lines.append(f"| {cnd['out']['web_name']} | {cnd['in']['web_name']} | "
                          f"+{cnd['delta3']:.2f} | "
-                         f"+{cnd.get('delta3_brut', cnd['delta3']):.2f} | "
+                         f"{cnd.get('delta3_brut', cnd['delta3']):+.2f} | "
                          f"{cnd['cost_after'] / 10:.1f} M£ |")
         lines.append(
             "\nLes deux colonnes ne mesurent pas la même chose. **Le gain sur "
             "le XI décide** : c'est ce que l'échange ajoute au meilleur onze de "
             "chaque GW. L'écart individuel compare les points des deux joueurs, "
-            "sans regarder qui joue. Quand le sortant est sur le banc, le second "
-            "est plus grand que le premier — il compte des points que ce joueur "
-            "ne rapportait de toute façon pas. Un écart marqué entre les deux "
-            "colonnes signale un échange de banc, pas un renfort du XI.")
+            "sans regarder qui joue. Un entrant peut renforcer le XI sur une "
+            "journée et rester sur le banc les autres. Le calcul exclut le "
+            "brassard et les remplacements automatiques.")
         if not tr.get("xi_based", True):
             lines.append(
                 "\n> Effectif incomplet : aucune formation légale n'a pu être "
                 "construite, le gain affiché retombe sur l'écart individuel.")
     else:
-        lines.append("\nAucun échange à gain positif identifié dans la présélection.")
+        lines.append("\nAucun échange à gain positif identifié sur le marché étudié.")
     lines += [
-        "\nAvertissements : prix de vente approximé par le prix courant (le vrai "
-        "prix de vente dépend du prix d'achat — vérifier dans l'app avant "
-        "d'exécuter) ; le stock de transferts gratuits n'est pas exposé "
+        "\nAvertissements : prix de vente estimé selon les achats connus, sinon "
+        "prix affiché (borne haute à vérifier dans l’application). Si tu as déjà "
+        "transféré, l’effectif peut être périmé. Le stock de transferts gratuits n'est pas exposé "
         "publiquement — cette recommandation suppose 1 transfert gratuit "
         "disponible ; aucun hit (−4) n'est recommandé par la V0.",
     ]
@@ -437,7 +441,7 @@ def render(rec):
         "de la titularisation, pas du talent.",
         "\nHypothèses critiques [H] : indépendance entre joueurs (pas de "
         "corrélations de score en V0) ; minutes supposées persistantes sur "
-        f"l'horizon de {tr['horizon']} GW ; forces d'équipe FPL comme proxy "
+        f"l'horizon de {tr['horizon']} GW ; {rec.get('team_factor_source') or 'forces estimées'} comme proxy "
         "d'adversité (pas de cotes en V0) ; seuil de transfert fixe ; barème "
         "codé dans `fpl_advisor/scoring.py` au statut [F◦] tant que le rapport "
         "J0 ne l'a pas confirmé.",
