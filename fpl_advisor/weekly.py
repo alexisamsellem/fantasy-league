@@ -18,7 +18,9 @@ Ce qui change par rapport au mode effectif initial :
   recommandation.
 """
 
+from dataclasses import replace
 from datetime import datetime, timezone
+from functools import partial
 
 from . import wiring
 from .evaluation import quality, stability
@@ -53,6 +55,51 @@ def read_squad(parsed):
     return ids, bank
 
 
+def selling_prices(parsed):
+    """Dixièmes de M£. Ne complète jamais un historique troué avec le prix initial.
+
+    On ne connaît le prix de départ que pour un effectif constitué en GW1.
+    Les achats temporaires du free hit ne modifient pas le coût de détention.
+    """
+    mine = parsed.get("my") or {}
+    history = mine.get("history") or {}
+    picks = mine.get("picks") or {}
+    last = parsed.get("last_closed_gw")
+    transfers = mine.get("transfers")
+    if not last or transfers is None or picks.get("active_chip") == "freehit":
+        return {}
+    temporary = {c["event"] for c in history.get("chips", []) if c.get("name") == "freehit"}
+    past = [t for t in transfers if 0 < (t.get("event") or 0) <= last
+            and t["event"] not in temporary]
+    # Une ligne de transfert manquante peut masquer un rachat.
+    weeks = {r["event"]: r for r in history.get("current", []) if r.get("event")}
+    if last not in weeks:
+        return {}
+    for g in range(min(weeks), last + 1):
+        if g not in weeks:
+            return {}
+        count = sum(t["event"] == g for t in past)
+        if g not in temporary and weeks[g].get("event_transfers") != count:
+            return {}
+    paid = {}
+    for t in sorted(past, key=lambda x: (x["event"], x.get("time") or "")):
+        paid[t.get("element_out")] = None
+        paid[t.get("element_in")] = t.get("element_in_cost")
+    held = {p["element"] for p in picks.get("picks", [])}
+    prices = {}
+    for p in parsed["bootstrap"]["elements"]:
+        pid = p["id"]
+        if pid not in held:
+            continue
+        now = p["now_cost"]
+        cost = paid.get(pid)
+        if pid not in paid and min(weeks) == 1 and p.get("cost_change_start") is not None:
+            cost = now - p["cost_change_start"]
+        if isinstance(cost, int) and cost > 0:
+            prices[pid] = now if now <= cost else cost + (now - cost) // 2
+    return prices
+
+
 def read_chips(parsed):
     """(fenêtres officielles des chips, chips déjà joués) — lus dans le
     snapshot, comme l'effectif. Listes vides si absents : le module chips le
@@ -74,13 +121,17 @@ def pending_transfers(parsed, gw):
 
 
 def build_from_contract(contract, squad_ids, bank, backend=None, now=None,
-                        already_transferred=None, pick_gw=None):
+                        already_transferred=None, pick_gw=None, selling_prices=None,
+                        temporary_squad=False):
     """Étapes 2 à 4 : décision, évaluation, mise en forme.
 
     N'accède à AUCUNE donnée brute : tout vient du contrat et des identifiants
     de l'effectif. `now` est explicite pour que le verdict reste reproductible.
     """
     backend = backend or wiring.selection_backend()
+    if selling_prices:
+        # Même budget dans chaque scénario. Aucune donnée privée dans le contrat.
+        backend = replace(backend, weekly=partial(backend.weekly, selling_prices=selling_prices))
     now = now or datetime.now(timezone.utc)
     gws = list(contract.horizon)
     gw = contract.gw
@@ -93,6 +144,7 @@ def build_from_contract(contract, squad_ids, bank, backend=None, now=None,
         contract, backend, squad_ids, bank)
 
     band = central["armband"]
+    final_band = (central["apres_transfert"] or central)["armband"]
     read_ids = [p["id"] for p in central["squad"]]
     missing = central["missing_ids"]
     facts = dict(agreement)
@@ -101,8 +153,9 @@ def build_from_contract(contract, squad_ids, bank, backend=None, now=None,
         "missing_ids": missing,
         "missing_names": [contract.players.get(str(pid), {}).get("web_name", f"#{pid}")
                           for pid in missing],
-        "captain_p60": band["captain"]["p60"],
-        "captain_name": band["captain"]["web_name"],
+        "captain_p60": final_band["captain"]["p60"],
+        "captain_name": final_band["captain"]["web_name"],
+        "temporary_squad": temporary_squad,
         "already_transferred": len(already_transferred or []),
         "pick_gw": pick_gw,
     })

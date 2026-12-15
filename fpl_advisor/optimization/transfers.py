@@ -45,8 +45,8 @@ def transfer_scan(squad, market, horizon_eps, bank, max_candidates=3):
 
     squad/market : dicts joueurs avec id, element_type, team, now_cost, web_name.
     horizon_eps : id -> {gw: ep} pour squad ∪ marché présélectionné.
-    bank : budget en dixièmes de M£. Prix de vente approximé par now_cost
-    (le vrai prix de vente peut différer : vérifier dans l'app avant d'agir).
+    bank : budget en dixièmes de M£. Prix de vente privé si connu,
+    sinon now_cost (borne haute, à vérifier dans l’application).
 
     Chaque candidat porte deux chiffres :
       delta3      gain sur le meilleur XI — c'est lui qui décide ;
@@ -67,7 +67,7 @@ def transfer_scan(squad, market, horizon_eps, bank, max_candidates=3):
 
     candidates = []
     for out in squad:
-        sell = out["now_cost"]
+        sell = out.get("selling_price", out["now_cost"])
         reste = [p for p in squad if p["id"] != out["id"]]
         for inn in market:
             if inn["id"] in squad_ids or inn["element_type"] != out["element_type"]:
@@ -78,14 +78,17 @@ def transfer_scan(squad, market, horizon_eps, bank, max_candidates=3):
             if not same_club_ok:
                 continue
             brut = ep3(inn["id"]) - ep3(out["id"])
-            if brut <= 0:            # un entrant plus faible ne peut rien ajouter
+            # La somme peut baisser malgré un gain sur le XI (rotation).
+            # Seule la domination semaine par semaine permet cet élagage.
+            if all(horizon_eps.get(inn["id"], {}).get(g, 0.0) <=
+                   horizon_eps.get(out["id"], {}).get(g, 0.0) for g in gws):
                 continue
             if xi_based:
                 apres = best_xi_total(reste + [inn], horizon_eps, gws)
                 delta = 0.0 if apres is None else apres - base
             else:
                 delta = brut
-            if delta > 0:
+            if delta > 1e-9:
                 candidates.append({"out": out, "in": inn, "delta3": delta,
                                    "delta3_brut": brut,
                                    "cost_after": bank + sell - inn["now_cost"]})

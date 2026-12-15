@@ -103,6 +103,8 @@ def _quand(h):
 
 
 def sujet(rec, maintenant=None):
+    if getattr(rec.get("verdict"), "state", None) == "bloqué":
+        return f"GW{rec['gw']} · conseil bloqué · ne pas jouer"
     h = _heures(rec.get("deadline"), maintenant)
     tr = rec["transfer"]
     if tr["decision"] == "transférer" and tr["candidates"]:
@@ -110,7 +112,7 @@ def sujet(rec, maintenant=None):
         quoi = f"{c['out']['web_name']} → {c['in']['web_name']}"
     else:
         quoi = "on garde tout"
-    band = rec["armband"]["captain"]["web_name"]
+    band = (rec.get("apres_transfert") or rec)["armband"]["captain"]["web_name"]
     tete = "CHANGEMENT · " if rec.get("changements") else ""
     return f"{tete}GW{rec['gw']} · {quoi} · {band} capitaine · {_quand(h)}"
 
@@ -145,7 +147,7 @@ def chaine(rec):
     C'est le cœur de ce mail. Une recommandation sans sa cause n'est pas
     vérifiable par le lecteur : il ne peut que faire confiance, ou pas."""
     tr, ap = rec["transfer"], rec.get("apres_transfert")
-    band = rec["armband"]
+    band = (rec.get("apres_transfert") or rec)["armband"]
     out = []
 
     if tr["decision"] == "transférer" and tr["candidates"]:
@@ -155,24 +157,22 @@ def chaine(rec):
         out.append((
             f"{sortant['web_name']} sort",
             f"il pèse {_nb(sortant['ep'])} pt attendu cette journée"
-            + (" et il est sur ton banc, donc il ne te rapporte rien"
+            + (" et il est sur ton banc avant les remplacements automatiques"
                if sur_le_banc else "")
             + f". {entrant['web_name']} en pèse {_nb(entrant['ep'])}."))
         if ap and ap["xi_in"]:
             noms = ", ".join(p["web_name"] for p in ap["xi_in"])
             out.append((f"{noms} prend une place dans le onze",
-                        "l'entrant est meilleur que le onzième titulaire, "
-                        "donc il joue — ce n'est pas un renfort de banc"))
+                        "le onze est recalculé après le transfert"))
         if ap and ap["xi_out"]:
-            noms = ", ".join(p["web_name"] for p in ap["xi_out"])
-            out.append((f"{noms} passe sur le banc",
-                        "c'est lui que l'entrant déplace, et c'est pour ça que "
-                        "la formation change"))
+            for p in ap["xi_out"]:
+                if p["id"] != sortant["id"]:
+                    out.append((f"{p['web_name']} passe sur le banc",
+                                "sa place change après le transfert"))
         out.append((
             f"Gain compté : +{_nb(c['delta3'])} pts",
-            f"mesuré sur le MEILLEUR ONZE, pas sur l'écart entre les deux "
-            f"joueurs (qui vaut +{_nb(c.get('delta3_brut', c['delta3']))} et "
-            "surestime tout échange de banc)"))
+            "mesuré sur le MEILLEUR ONZE de chaque journée, hors brassard "
+            "et remplacements automatiques"))
     else:
         top = tr["candidates"][0] if tr["candidates"] else None
         out.append((
@@ -548,7 +548,7 @@ def render_html(rec, maintenant=None, pieces=None):
   {_changements_html(rec, titre, police)}
 
   <tr><td style="padding:6px 22px 0;">
-    {titre("Ce que tu fais")}
+    {titre("Diagnostic uniquement, ne pas jouer" if etat == "bloqué" else "Ce que tu fais")}
     {_decisions_html(rec)}
   </td></tr>
 
@@ -583,13 +583,11 @@ def render_html(rec, maintenant=None, pieces=None):
       </table>
       <div class="sourdine" style="margin-top:12px;font:400 12px/1.65 {police};
                   color:{GRIS};">
-        Ça veut dire que rien d'anormal n'a été détecté — pas que les
-        prévisions sont justes. Aucune constante de ce moteur n'a encore été
-        confrontée à un résultat réel. Le premier vrai score arrive après les
-        matchs.<br><br>
+        {_echap(v.summary) if v else "Contrôles indisponibles."} Si tu as déjà transféré, l'effectif peut
+        être périmé.<br><br>
         {_phrase_pieces(pieces)}<br><br>
         Données connues au {_echap(_date_courte(rec.get('as_of')))}. Prix de
-        vente approximé par le prix affiché — vérifie dans l'app avant
+        vente estimé selon les achats connus, sinon prix affiché. Vérifie dans l'app avant
         d'exécuter.
       </div>
     </div>
@@ -616,7 +614,10 @@ def render_texte(rec, maintenant=None, pieces=None):
         out.append("ÇA A CHANGÉ DEPUIS LE PREMIER MAIL")
         out += ["  - " + d.replace("**", "") for d in rec["changements"]]
         out.append("")
-    out.append("CE QUE TU FAIS")
+    if v and v.state == "bloqué":
+        out.append("DIAGNOSTIC UNIQUEMENT, NE PAS JOUER")
+    else:
+        out.append("CE QUE TU FAIS")
     for titre, quoi, note in decisions(rec):
         out.append(f"  {titre} : {quoi} ({note})")
     out += ["", "POURQUOI — DANS L'ORDRE"]
@@ -667,8 +668,8 @@ def render_texte(rec, maintenant=None, pieces=None):
            + " — le rapport complet.") if pieces else
           "Aucune pièce jointe dans cet envoi ; le rapport complet reste sous "
           "data/reports/.")
-    out += ["", f"{verts}/{total} contrôles au vert. Rien d'anormal détecté — ce "
-                f"n'est pas une preuve que les prévisions sont justes. {pj}",
+    out += ["", f"{verts}/{total} contrôles au vert. "
+                f"{v.summary if v else 'Contrôles indisponibles.'} {pj}",
             f"Données connues au {_date_courte(rec.get('as_of'))}. Prix de vente "
-            "approximé par le prix affiché : vérifie dans l'app."]
+            "estimé selon les achats connus, sinon prix affiché. Vérifie dans l'app avant de transférer. Si tu as déjà transféré, ignore cet avis."]
     return "\n".join(out)

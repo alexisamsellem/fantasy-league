@@ -31,7 +31,7 @@ lesquels les ligues ne disent pas la même chose. La forme ancienne
 `"league_id": 123` reste acceptée.
 
 ```json
-{ "team_id": 1234567, "league_ids": [1228883, 1542490] }
+{ "team_id": 1234567, "league_ids": [1111111, 2222222] }
 ```
 
 `run` collecte les données publiques FPL (snapshot immuable horodaté sous
@@ -51,8 +51,19 @@ est dans `docs/architecture.md`.
 
 **Lancer le conseiller avant de transférer dans l'app.** L'API publique ne rend
 l'effectif que pour la dernière GW close : un transfert déjà effectué pour la GW
-visée rend le rapport caduc, et le contrôle `effectif_a_jour` bloque plutôt que
-de raisonner sur une équipe périmée.
+visée rend le rapport caduc. Le contrôle `effectif_a_jour` ne peut bloquer
+que les mouvements déjà visibles. Si tu as déjà transféré, ignore le conseil.
+Après un Free Hit, la recommandation reste bloquée tant que les derniers
+picks publics correspondent à l’effectif temporaire.
+
+Le scan hebdomadaire compare tous les échanges un pour un sur le meilleur
+XI des trois prochaines journées. Il exclut le bonus du brassard et les
+remplacements automatiques du gain de transfert. Le brassard est optimisé
+sur le XI retenu. Tous les capitaines sont éligibles. L'ordre du banc utilise
+les points conditionnels à une apparition sous hypothèse d'indépendance.
+L'exposition locale se fonde sur les multiplicateurs publics de la dernière
+journée. Les seuils de ligue restent des hypothèses, sans effet sur le calcul
+du XI ni sur les transferts.
 
 Avant la 3ᵉ journée jouée, ajouter `--with-history` une fois : sans les saisons
 passées, rien ne distingue deux joueurs d'un même poste et le contrôle
@@ -121,7 +132,7 @@ Secrets à créer dans **Settings → Secrets and variables → Actions** :
 | Secret | Contenu |
 |---|---|
 | `FPL_TEAM_ID` | les chiffres de l'URL `/entry/<id>/` |
-| `FPL_LEAGUE_IDS` | les ligues séparées par des virgules : `1228883,1542490` |
+| `FPL_LEAGUE_IDS` | les ligues séparées par des virgules : `1111111,2222222` |
 | `SMTP_UTILISATEUR` | l'adresse d'envoi |
 | `SMTP_MOTDEPASSE` | un **mot de passe d'application** Gmail, jamais celui du compte |
 | `MAIL_DESTINATAIRE` | facultatif ; par défaut `SMTP_UTILISATEUR` |
@@ -151,8 +162,8 @@ Trois choses à savoir avant de le lire :
 - **L'écart est un minorant.** L'optimiseur est une montée locale ; il s'arrête
   au premier sommet. Un écart nul dit « le moteur n'a pas trouvé mieux », pas
   « il n'y a rien de mieux » (voir `docs/anomalies-constatees.md`, A5).
-- **Les prix de vente sont approximés par le prix affiché** : l'API publique ne
-  donne pas le prix d'achat. Un échange annoncé faisable peut ne pas l'être.
+- **Cet audit de reconstruction utilise les prix affichés** pour les deux
+  équipes. Vérifier le prix de vente réel dans l'application.
 
 La porte qualité de l'audit est celle de la semaine moins un contrôle :
 `deadline_actionnable` n'est pas vérifiée, parce qu'un audit reste vrai après
@@ -326,8 +337,10 @@ cookie, aucune écriture côté FPL.
 
 Pas de cotes de bookmakers, pas de corrélations entre joueurs, pas de
 simulation de duel de mini-ligue, pas de hits ; chips : vérification du timing seulement (A12) ;
-prix de vente approximé par le prix courant et stock de transferts gratuits
-supposé égal à 1 (non exposés publiquement). En début de saison, les
+un transfert gratuit supposé. Le scan hebdomadaire utilise le coût du
+dernier achat public permanent, ou le prix initial pour un joueur détenu
+depuis la GW1 si l'historique est complet. Sinon, le prix affiché est une
+borne haute. Vérifier le budget avant d'agir. En début de saison, les
 historiques sont courts et les priors grossiers : le premier juge du système
 est la calibration des minutes (section 12 du dossier), pas le score d'une
 semaine. Les durcissements reportés sont listés dans `docs/backlog-v0.md`.
