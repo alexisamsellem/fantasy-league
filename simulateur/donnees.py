@@ -180,10 +180,15 @@ def charger(saison, examen_final=False):
         s.codes[i] = int(e["code"])
     lignes = _csv(saison, "gws/merged_gw.csv")
     a_xg = "expected_goals" in lignes[0]
+    a_defense = "clearances_blocks_interceptions" in lignes[0]
+    deja = set()
     for r in lignes:
         if r["position"] not in POSTES:      # managers « assistants » de 2024/25
             continue
         i, gw, m = int(r["element"]), int(r["GW"]), matchs[int(r["fixture"])]
+        if (i, r["fixture"]) in deja:        # l'archive 2025/26 a des doublons
+            continue
+        deja.add((i, r["fixture"]))
         s.postes[i] = POSTES[r["position"]]
         l = s.lignes.setdefault(gw, {}).setdefault(i, {
             "club": m.domicile if r["was_home"] == "True" else m.exterieur,
@@ -201,6 +206,11 @@ def charger(saison, examen_final=False):
                          ("bonus", "bonus"), ("jaunes", "yellow_cards"),
                          ("arrets", "saves"), ("bps", "bps")):
             l[cle] += int(_n(r, col))
+        if a_defense:                        # compté par le jeu depuis 2025/26
+            d = l.setdefault("defense", [0, 0, 0])
+            for k, col in enumerate(("clearances_blocks_interceptions", "tackles",
+                                     "recoveries")):
+                d[k] += int(_n(r, col))
         l["cartons"] += int(_n(r, "yellow_cards") + _n(r, "red_cards"))
         l["menace"] += _n(r, "threat")
         l["creation"] += _n(r, "creativity")

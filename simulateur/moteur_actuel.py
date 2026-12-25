@@ -3,7 +3,7 @@
 
 Trois différences avec la production, faute de données : personne n'est signalé
 blessé, les tireurs de penalties sont inconnus, et les points de contribution
-défensive sont retirés (ils n'existaient pas avant 2025/26)."""
+défensive sont retirés des saisons où ils n'existaient pas (avant 2025/26)."""
 
 import numpy as np
 
@@ -13,6 +13,11 @@ from fpl_advisor.forecasting.minutes import appearance_history, minutes_model
 from fpl_advisor.forecasting.projection import project_player
 
 CUMUL = ("minutes", "xg", "xa", "bonus", "jaunes", "arrets", "titulaire")
+
+
+def _defense(ligne):
+    d = ligne.get("defense")
+    return dict(zip(("clearances_blocks_interceptions", "tackles", "recoveries"), d)) if d else {}
 
 
 class MoteurActuel:
@@ -54,7 +59,8 @@ class MoteurActuel:
                           "elements": elements},
             "fixtures": (joues if self.saison_en_cours else []) + a_venir,
             "live": {g: {"elements": [
-                {"id": i, "stats": {"minutes": l["minutes"], "starts": l["titulaire"]}}
+                {"id": i, "stats": {"minutes": l["minutes"], "starts": l["titulaire"],
+                                    **_defense(l)}}
                 for i, l in vue.passe[g].items()]}
                 for g in sorted(vue.passe)[-HISTORY_GWS:]},
             "history_past": {i: [{"season_name": "précédente",
@@ -65,6 +71,7 @@ class MoteurActuel:
             "team_ref": ref if vue.clubs_precedents else None}
 
     def __call__(self, vue, gws):
+        a_defense = any("defense" in l for g in vue.passe.values() for l in g.values())
         parsed, sc = self._parsed(vue), priors.params("central")
         out = {}
         for e in parsed["bootstrap"]["elements"]:
@@ -73,6 +80,6 @@ class MoteurActuel:
             v = []
             for gw in gws:
                 p = project_player(parsed, e, gw, minutes=mn, scenario=sc)
-                v.append(p["ep"] - p["components"]["defcon"])
+                v.append(p["ep"] - (0 if a_defense else p["components"]["defcon"]))
             out[e["id"]] = np.array(v)
         return out
