@@ -24,4 +24,16 @@ les six. L'examen ne se passe qu'une fois. Vu avant : seulement les noms de
 colonnes, le nombre de lignes et les doublons de l'archive.
 
 ## Résultat
-À remplir après l'examen, quel qu'il soit.
+**Réussi, passé une seule fois le 25/12/2026.** Moyenne de 6 parties.
+
+| Méthode | 2025-26 | Six saisons, moyenne | Avance du candidat par journée, six saisons (IC 90 %) |
+|---|---|---|---|
+| **candidat (mélange, simple)** | **2275** | **2346** | |
+| popularité | 2097 | 2238 | +2,8 (+1,3 ; +4,4) |
+| mails actuels (`moteur/mails`) | 1978 | 2149 | +5,2 (+3,7 ; +6,7) |
+
+1. 2275 > 1978 : oui. 2. 2275 > 2097 : oui. 3. Les deux intervalles sont
+au-dessus de zéro : oui.
+
+Le candidat perd une saison sur six contre chacun (2024-25). La saison 2025-26
+a maintenant été vue : elle ne peut plus servir d'examen.
