@@ -46,12 +46,12 @@ def plan_jokers(calendrier):
 
 class Politique:
     def __init__(self, prevision, horizon=5, actualisation=0.85, poids_banc=0.08,
-                 valeur_transfert=1.0, jokers=True):
+                 valeur_transfert=1.0, jokers=True, variation=0):
         self.prevision = prevision
         self.nom = getattr(prevision, "nom", getattr(prevision, "__name__", "?"))
         self.horizon, self.actualisation = horizon, actualisation
         self.poids_banc, self.valeur_transfert = poids_banc, valeur_transfert
-        self.jokers = jokers
+        self.jokers, self.variation = jokers, variation
 
     def commencer(self, saison):
         if self.jokers is True:
@@ -80,6 +80,9 @@ class Politique:
         gws = [g for g in range(vue.gw, vue.gw + self.horizon) if g in vue.calendrier]
         ep = self.prevision(vue, gws)
         ep = {i: np.asarray(ep.get(i, np.zeros(len(gws))), float) for i in vue.joueurs}
+        if self.variation:               # ±5 % : même saison, autre chemin
+            r = np.random.default_rng([self.variation, vue.gw])
+            ep = {i: v * (1 + 0.05 * r.standard_normal(len(v))) for i, v in ep.items()}
         joker = self.plan.get(vue.gw)
         premiere = not etat.effectif
         if joker == "freehit":

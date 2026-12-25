@@ -29,5 +29,7 @@ def saison(graine=0, gws=6):
                 "prix": 40 + (i * 7) % 40 + (gw if i % 3 == 0 else 0),
                 "selection": r.randint(0, 100000), "buts": 0, "passes": 0,
                 "xg": 0.0, "xa": 0.0, "bonus": 0, "jaunes": 0, "arrets": 0,
-                "titulaire": int(joue)}
+                "titulaire": int(joue), "menace": r.random() * 40 * joue,
+                "creation": r.random() * 40 * joue, "bps": 20 * joue, "a_xg": True,
+                "achats": r.randint(0, 5000), "ventes": r.randint(0, 5000)}
     return s

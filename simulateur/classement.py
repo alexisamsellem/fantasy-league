@@ -58,5 +58,5 @@ def tableau(res):
         else:
             e, b, h, g, n = comparer(res, m, ref)
             fin = f"{e:+.1f} ({b:+.1f} ; {h:+.1f}) | {g}/{n}"
-        out.append(f"| {m} | {' | '.join(str(tot[s, m]) for s in saisons)} | {moy:.0f} | {fin} |")
+        out.append(f"| {m} | {' | '.join(f"{tot[s, m]:.0f}" for s in saisons)} | {moy:.0f} | {fin} |")
     return "\n".join(out)

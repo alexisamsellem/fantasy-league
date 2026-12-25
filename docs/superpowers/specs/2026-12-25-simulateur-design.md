@@ -49,4 +49,5 @@ qui connaît l'avenir écrase toutes les autres.
   2025/26.
 
 ## Hors périmètre
-Nouveau modèle de prévision (étape 2), plan sur plusieurs semaines (étape 3).
+Plan sur plusieurs semaines (étape 3). Le modèle de l’étape 2 est décrit dans
+`simulateur/README.md`.

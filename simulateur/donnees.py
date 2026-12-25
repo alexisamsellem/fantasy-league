@@ -42,6 +42,8 @@ class Vue:
     club: dict                 # club connu à cette date
     prix: dict
     selection: dict            # nombre de managers, connu à la deadline
+    achats: dict               # transferts entrants avant cette deadline
+    ventes: dict
     passe: dict                # {gw jouée: {joueur: ligne}}
     resultats: list            # matchs déjà joués
     calendrier: dict           # {gw à venir: [(domicile, extérieur)]}
@@ -73,6 +75,7 @@ class Saison:
     def vue(self, gw):
         """Le monde juste avant la deadline de `gw`."""
         club, prix, selection = {}, {}, {}
+        jour = self.lignes.get(gw, {})
         for g in (g for g in self.gws if g <= gw):
             for i, l in self.lignes[g].items():
                 club[i], prix[i], selection[i] = l["club"], l["prix"], l["selection"]
@@ -83,6 +86,8 @@ class Saison:
         return Vue(
             saison=self.nom, gw=gw, joueurs=sorted(prix), poste=self.postes,
             noms=self.noms, club=club, prix=prix, selection=selection,
+            achats={i: l["achats"] for i, l in jour.items()},
+            ventes={i: l["ventes"] for i, l in jour.items()},
             passe={g: self.lignes[g] for g in self.gws if g < gw},
             resultats=[m for m in self.matchs if m.gw < gw], calendrier=cal,
             saison_precedente=self.precedente, clubs=self.clubs,
@@ -185,14 +190,20 @@ def charger(saison, examen_final=False):
             "matchs": 0, "minutes": 0, "points": 0, "cartons": 0,
             "prix": int(r["value"]), "selection": int(r["selected"]),
             "buts": 0, "passes": 0, "xg": 0.0, "xa": 0.0, "bonus": 0,
-            "jaunes": 0, "arrets": 0, "titulaire": 0})
+            "jaunes": 0, "arrets": 0, "titulaire": 0, "menace": 0.0,
+            "creation": 0.0, "bps": 0, "a_xg": a_xg,
+            # Achats et ventes entre les deux deadlines : la foule réagit aux
+            # blessures avant le match.
+            "achats": int(_n(r, "transfers_in")), "ventes": int(_n(r, "transfers_out"))})
         l["matchs"] += 1
         for cle, col in (("minutes", "minutes"), ("points", "total_points"),
                          ("buts", "goals_scored"), ("passes", "assists"),
                          ("bonus", "bonus"), ("jaunes", "yellow_cards"),
-                         ("arrets", "saves")):
+                         ("arrets", "saves"), ("bps", "bps")):
             l[cle] += int(_n(r, col))
         l["cartons"] += int(_n(r, "yellow_cards") + _n(r, "red_cards"))
+        l["menace"] += _n(r, "threat")
+        l["creation"] += _n(r, "creativity")
         # Avant 2022/23, ni xG ni titularisations : buts et 60 minutes à la place.
         l["xg"] += _n(r, "expected_goals" if a_xg else "goals_scored")
         l["xa"] += _n(r, "expected_assists" if a_xg else "assists")

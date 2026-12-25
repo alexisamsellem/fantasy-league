@@ -128,6 +128,12 @@ class SaisonTests(unittest.TestCase):
         p = _jouer(saison(), "forme")
         self.assertEqual(p.total, sum(j.points - j.cout for j in p.journees))
 
+    def test_la_variation_change_la_partie_mais_reste_reproductible(self):
+        s = saison()
+        a, b, c = (_jouer(s, "moyenne", variation=v).total for v in (1, 1, 2))
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, c)
+
     def test_plan_jokers_un_par_journee_et_chaque_joker_deux_fois(self):
         plan = plan_jokers({g: [] for g in range(1, 39)})
         self.assertEqual(sorted(plan.values()), sorted(regles.JOKERS * 2))

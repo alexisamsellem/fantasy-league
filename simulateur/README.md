@@ -5,7 +5,8 @@ méthode, avant de la mettre dans le conseiller.
 
 ```bash
 pip install -r simulateur/requirements.txt
-python3 -m simulateur                                   # classement complet, ~1 min
+python3 -m simulateur                                   # classement complet, plusieurs minutes
+python3 -m simulateur --parties 1                       # plus rapide, plus bruité
 python3 -m simulateur --saisons 2023-24 --methodes moteur popularite
 python3 -m unittest discover -s simulateur/tests -t .   # tests, hors ligne
 ```
@@ -25,7 +26,50 @@ applique tout seul : si changer l'avenir change une décision passée, il échou
 - `2025-26` est l'examen final, à passer une seule fois. Le programme la refuse
   sans `--examen-final`.
 
-## Résultats du 25/12/2026
+## Étape 2 : le modèle entraîné (25/12/2026)
+
+`modele.py` apprend sur les saisons passées à prévoir les points par match. Il
+lit les minutes, les tirs et les passes récentes, l'adversaire, la saison
+d'avant, et la foule : part des managers, achats et ventes avant la deadline.
+Chaque saison est prévue par un modèle qui **ne l'a jamais vue**.
+
+Moyenne de 6 parties par saison, pour lisser la chance :
+
+| Méthode | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | Moyenne | Contre la foule (IC 90 %) | Contre le moteur (IC 90 %) |
+|---|---|---|---|---|---|---|---|---|
+| linéaire | 2332 | 2372 | 2463 | 2352 | 2303 | 2365 | +2,6 (+1,1 ; +4,0) | +2,5 (+0,7 ; +4,3) |
+| **mélange (retenu)** | 2366 | 2385 | 2396 | 2434 | 2218 | **2360** | +2,4 (+0,7 ; +4,1) | +2,3 (+0,8 ; +3,9) |
+| arbres | 2312 | 2362 | 2338 | 2222 | 2197 | 2286 | +0,5 (−1,6 ; +2,6) | +0,4 (−1,1 ; +2,0) |
+| moteur actuel | 2286 | 2225 | 2091 | 2324 | 2428 | 2271 | +0,1 (−1,7 ; +1,8) | référence |
+| popularité | 2207 | 2195 | 2359 | 2344 | 2236 | 2268 | référence | −0,1 (−1,8 ; +1,7) |
+
+Sans la foule, les arbres tombent à 2215 (une seule partie par saison).
+
+**Saison en cours**, GW2 à GW16 sauf GW13, face aux projections publiées par le
+robot, qui connaissait les blessures :
+
+| | Erreur² | Corrélation | Points des 20 préférés | Meilleur onze + capitaine |
+|---|---|---|---|---|
+| robot | 12,94 | 0,54 | 4,74 | 60,7 |
+| linéaire | 12,93 | 0,57 | 4,99 | 61,1 |
+| **mélange** | **12,61** | **0,58** | **5,20** | **65,6** |
+
+Le mélange est retenu parce qu'il est aussi bon que le linéaire sur cinq
+saisons et meilleur sur la saison en cours.
+
+**Épreuve la plus dure : s'entraîner seulement sur le passé.** L'avantage reste,
+mais plus petit et moins sûr, faute de saisons : linéaire +2,1 contre le moteur
+(+0,1 ; +4,0) sur quatre saisons, mélange +1,4 (−0,8 ; +3,7) sur trois.
+
+**Limites.** Quatre variantes ont été comparées sur les mêmes saisons : le gain
+réel est sans doute un peu plus petit. Les points de contribution défensive
+n'existent pas dans l'entraînement ; le modèle sous-estime donc les défenseurs
+d'environ 0,4 point par match cette saison. Le modèle n'est pas encore branché
+sur les mails. `direct.py` lit la saison en cours pour le préparer.
+
+## Étape 1 : premier classement (25/12/2026)
+
+Une seule partie par saison.
 
 | Méthode | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | Moyenne | Écart par journée contre la popularité (IC 90 %) |
 |---|---|---|---|---|---|---|---|
