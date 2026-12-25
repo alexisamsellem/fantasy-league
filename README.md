@@ -85,6 +85,12 @@ suivante), `audit-effectif` et `freeze` (sections ci-dessous).
 écrit la trace auditable des projections utilisées, sans aucune donnée
 personnelle.
 
+## Mesurer une idée avant de l'adopter
+
+`simulateur/` rejoue cinq saisons passées et note chaque méthode en points :
+`python3 -m simulateur`. Il demande `numpy` et `scipy`, le conseiller non.
+Résultats et mode d'emploi : `simulateur/README.md`.
+
 ## Le faire tourner tout seul (GitHub Actions)
 
 `.github/workflows/conseiller-fpl.yml` remplace la machine du manager. Il
