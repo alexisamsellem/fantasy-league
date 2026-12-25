@@ -361,8 +361,12 @@ ACCENTS = [("#7c3aed", "#ede9fe"),   # transfert : violet
 
 
 def _decisions_html(rec):
+    return _lignes_html(decisions(rec))
+
+
+def _lignes_html(triplets):
     lignes = []
-    for i, (titre, quoi, note) in enumerate(decisions(rec)):
+    for i, (titre, quoi, note) in enumerate(triplets):
         trait, fond = ACCENTS[i % len(ACCENTS)]
         lignes.append(
             f'<tr><td style="padding:0 0 9px;">'

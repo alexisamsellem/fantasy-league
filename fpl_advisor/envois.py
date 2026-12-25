@@ -225,6 +225,17 @@ def decision(rec):
     """Ce que le manager doit FAIRE, réduit à ce qui peut changer d'un passage
     à l'autre. Le mail montre l'effectif d'après transfert (anomalie A6) :
     la décision aussi."""
+    if rec.get("systeme"):
+        c = rec["systeme"]
+        return {
+            "joker": c["joker"] or "aucun",
+            "transfert": ", ".join(f"{a['web_name']} → {b['web_name']}"
+                                   for a, b in c["transferts"]) or "aucun",
+            "capitaine": c["armband"]["captain"]["web_name"],
+            "vice": c["armband"]["vice"]["web_name"],
+            "onze": sorted(p["web_name"] for p in c["xi"]),
+            "surveiller": c["surveiller"], "presences": c.get("presences", {}),
+        }
     tr = rec["transfer"]
     ap = rec.get("apres_transfert")
     band = (ap or rec)["armband"]
@@ -245,7 +256,7 @@ def changements(avant, apres):
     """Ce qui diffère entre deux décisions, en phrases lisibles. Liste vide si
     rien n'a bougé."""
     out = []
-    for cle, nom in (("transfert", "Transfert"), ("capitaine", "Capitaine"),
+    for cle, nom in (("joker", "Joker"), ("transfert", "Transfert"), ("capitaine", "Capitaine"),
                      ("vice", "Vice-capitaine")):
         if avant.get(cle) != apres.get(cle):
             out.append(f"{nom} : {avant.get(cle) or '?'} → **{apres.get(cle)}**.")
@@ -274,6 +285,13 @@ def arbitrer(journal, gw, moment, dec):
     avant = (_etat(journal, gw).get("principal") or {}).get("decision")
     if avant is None:
         return True, []
+    if "surveiller" in avant and "surveiller" in dec:
+        # Le manager a peut-être déjà fait les transferts du premier mail. On
+        # ne le fait changer d'avis que si un joueur conseillé s'est blessé,
+        # jamais pour un dixième de point.
+        actuel = {**dec["surveiller"], **dec.get("presences", {})}
+        if all(actuel.get(i, 1) >= p for i, p in avant["surveiller"].items()):
+            return False, []
     diff = changements(avant, dec)
     return bool(diff), diff
 

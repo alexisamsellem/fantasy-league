@@ -12,33 +12,46 @@ from . import regles
 from .partie import Decision
 
 
-def plan_jokers(calendrier):
-    """Quand jouer chaque joker, d'après le calendrier seul.
+def plan_jokers(calendrier, depuis=1, disponibles=None):
+    """{journée: joker}, d'après le calendrier et les jokers qui restent.
 
-    Même plan pour toutes les méthodes : capitaine triple et banc renforcé aux
+    Même plan pour toutes les méthodes : banc renforcé et triple capitaine aux
     plus grosses journées doubles, free hit à la plus grosse journée blanche,
     wildcard juste avant le banc renforcé. Sans journée double ni blanche, le
-    plan tombe à des dates fixes."""
+    plan tombe à des dates fixes. S'il reste moins de journées que de jokers,
+    on garde ceux qui rapportent le plus, dans l'ordre mesuré par le
+    simulateur : wildcard, banc renforcé, triple capitaine, free hit."""
+    def doubles(g):
+        clubs = [c for m in calendrier[g] for c in m]
+        return len(clubs) - len(set(clubs))
+
+    def blancs(g):
+        return 20 - len({c for m in calendrier[g] for c in m})
     plan = {}
-    for debut, fin in regles.FENETRES:
-        gws = [g for g in range(max(2, debut), fin + 1) if g in calendrier]
-        def doubles(g):
-            clubs = [c for m in calendrier[g] for c in m]
-            return len(clubs) - len(set(clubs))
-        def blancs(g):
-            return 20 - len({c for m in calendrier[g] for c in m})
+    for f, (debut, fin) in enumerate(regles.FENETRES):
+        gws = [g for g in range(max(2, debut, depuis), fin + 1) if g in calendrier]
+        reste = [j for j in regles.JOKERS if disponibles is None or (f, j) in disponibles]
+        reste = [j for j in ("wildcard", "bboost", "3xc", "freehit") if j in reste][:len(gws)]
         prises = set()
+
         def poser(joker, cle, defaut, parmi):
-            libre = [g for g in parmi if g not in prises]
+            libre = [g for g in parmi if g not in prises] or [g for g in gws if g not in prises]
             g = max(libre, key=lambda g: (cle(g), -abs(g - defaut)))
             prises.add(g)
             plan[g] = joker
             return g
-        bb = poser("bboost", doubles, debut + 9, gws[1:])
-        avant = [g for g in gws if g < bb]
-        poser("wildcard", lambda g: g, bb - 1, avant)
-        poser("3xc", doubles, debut + 12, gws)
-        poser("freehit", blancs, debut + 15, gws)
+        bb = None
+        if "bboost" in reste:
+            bb = poser("bboost", doubles, debut + 9, gws[1:] if "wildcard" in reste else gws)
+        if "wildcard" in reste:
+            if bb:
+                poser("wildcard", lambda g: g, bb - 1, [g for g in gws if g < bb])
+            else:
+                poser("wildcard", lambda g: 0, debut + 8, gws)
+        if "3xc" in reste:
+            poser("3xc", doubles, debut + 12, gws)
+        if "freehit" in reste:
+            poser("freehit", blancs, debut + 15, gws)
     return plan
 
 

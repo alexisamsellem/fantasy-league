@@ -25,8 +25,11 @@ def disponibilite(statut, chance=None, nouvelles=""):
     return chance / 100
 
 
-def charger(dossier, reference=REFERENCE):
-    """(Saison, prochaine journée, {joueur: disponibilité})."""
+def charger(dossier, reference=REFERENCE, garder=()):
+    """(Saison, prochaine journée, {joueur: disponibilité}).
+
+    Les joueurs partis du championnat sont écartés, sauf ceux de `garder` : il
+    faut bien pouvoir vendre un joueur détenu qui vient de partir."""
     dossier = Path(dossier)
     lire = lambda n: json.loads((dossier / f"{n}.json").read_text(encoding="utf-8"))  # noqa: E731
     boot, calendrier = lire("bootstrap-static"), lire("fixtures")
@@ -43,7 +46,7 @@ def charger(dossier, reference=REFERENCE):
     dispo = {}
     for e in boot["elements"]:
         i, poste = e["id"], e["element_type"]
-        if e["status"] == "u" or poste not in (1, 2, 3, 4):
+        if poste not in (1, 2, 3, 4) or (e["status"] == "u" and i not in garder):
             continue
         s.postes[i], s.noms[i], s.codes[i] = poste, e["web_name"], e["code"]
         dispo[i] = disponibilite(e["status"], e["chance_of_playing_next_round"], e["news"])

@@ -26,6 +26,13 @@ applique tout seul : si changer l'avenir change une décision passée, il échou
 - `2025-26` est l'examen final, à passer une seule fois. Le programme la refuse
   sans `--examen-final`.
 
+## En service
+
+Les mails l'utilisent à partir de la GW18, avec le modèle exact de l'examen
+final (`modele-fige.npz`, refait par `python3 -m simulateur.export`). Il n'a
+besoin que de numpy et scipy. Examen final :
+`docs/superpowers/specs/2026-12-25-examen-final.md`.
+
 ## Étape 3 : décider (25/12/2026)
 
 **Retenu : modèle « mélange », politique simple, jokers au calendrier.**
@@ -101,8 +108,7 @@ mais plus petit et moins sûr, faute de saisons : linéaire +2,1 contre le moteu
 **Limites.** Quatre variantes ont été comparées sur les mêmes saisons : le gain
 réel est sans doute un peu plus petit. Les points de contribution défensive
 n'existent pas dans l'entraînement ; le modèle sous-estime donc les défenseurs
-d'environ 0,4 point par match cette saison. Le modèle n'est pas encore branché
-sur les mails. `direct.py` lit la saison en cours pour le préparer.
+d'environ 0,4 point par match cette saison.
 
 ## Étape 1 : premier classement (25/12/2026)
 
