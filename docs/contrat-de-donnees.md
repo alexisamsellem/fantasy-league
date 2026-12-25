@@ -162,6 +162,11 @@ Les rapprochements douteux (nom proche mais pas identique) sont listés et
 bloquent l'écriture ; les valider demande `--accepter-approximations`, après
 les avoir lus.
 
+Ce fichier n'est qu'un **point de départ**. Les scores de la saison en cours,
+lus dans `fixtures` du snapshot, s'y mélangent à chaque projection : après n
+matchs joués, ils pèsent n / (n + 15) (anomalie A14). Rien à mettre à jour à la
+main en cours de saison.
+
 Aucune source payante n'est requise et aucune n'est utilisée.
 `docs/exemple-team_priors.csv` donne le format sur deux lignes fictives.
 

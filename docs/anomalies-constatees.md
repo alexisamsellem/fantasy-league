@@ -663,3 +663,55 @@ de passage réelles (`tests/fixtures/passages-planificateur.txt.gz`, métadonné
 publiques de GitHub). Il exige 0 deadline réelle manquée avec la fenêtre
 actuelle, moins de 1 % sur toutes les heures, au moins 2 manquées du soir avec
 l'ancien horaire, et que la fenêtre ne soit jamais plus courte que l'ancienne.
+
+## A14 — La force des clubs restait figée sur la saison précédente — CORRIGÉ
+
+**Constaté le** 25/12/2026, en croisant une équipe conseillée avec les
+résultats réels. L'adversité (buts attendus, clean sheets) ne lisait que
+`reference/team_priors.csv`, donc la saison 2025/26, et un prior fixe pour les
+promus. Après 16 journées, aucun score de la saison en cours n'y entrait.
+**Sévérité** : haute — le défaut touche tous les joueurs, chaque semaine.
+
+Exemples à la GW17 (facteur de défense, 1 = moyenne, plus haut = plus faible) :
+
+| Club | Buts encaissés en 16 matchs | Avant | Après |
+|---|---|---|---|
+| Leeds | 12 (2e défense) | 1,14 | 0,82 |
+| Man Utd | 35 | 1,02 | 1,29 |
+| Crystal Palace | 38 (dernière défense) | 1,04 | 1,37 |
+
+**Ce qui a été mesuré.** Les matchs des GW2 à GW16 2026/27 (300 scores
+d'équipe), chaque journée étant prévue avec les seuls matchs déjà joués.
+Erreur : log-vraisemblance négative de Poisson par équipe et par match, plus
+bas = meilleur.
+
+| Poids de l'an dernier | Erreur | Gain | IC90 du gain |
+|---|---|---|---|
+| seul (ancien moteur) | 1,5046 | — | — |
+| 2 matchs | 1,5082 | −0,0035 | −0,040 ; +0,032 |
+| 8 matchs | 1,4902 | +0,0144 | −0,010 ; +0,038 |
+| **15 matchs (retenu)** | **1,4890** | **+0,0156** | −0,002 ; +0,034 |
+| 30 matchs | 1,4911 | +0,0136 | +0,002 ; +0,025 |
+
+Le gain vient surtout de la fin de période : +0,003 sur GW2-GW9, +0,030 sur
+GW10-GW16. L'erreur de Brier sur les clean sheets bouge à peine (0,1930 →
+0,1922).
+
+**Les xG n'ont pas été retenus.** Mélanger xG et buts à parts égales donne au
+mieux 1,4866, soit 0,002 de mieux : trop peu pour justifier une donnée de plus,
+que les transferts entre clubs faussent dans le cumul du bootstrap.
+
+**Correction.** `forecasting/teams.py` : après n matchs joués, les scores de la
+saison en cours pèsent n / (n + `TEAM_PRIOR_MATCHES`), avec
+`TEAM_PRIOR_MATCHES = 15`. Avant la GW1, rien ne change. Le rapport dit combien
+de matchs ont compté. `MODEL_VERSION` passe à `forecasting/0.5.0`.
+
+**Ce que ça ne prouve pas.** La mesure porte sur les buts des équipes, pas sur
+les points FPL des joueurs. L'intervalle à 90 % du réglage retenu touche encore
+zéro, et ce réglage a été choisi sur les journées qui servent à le mesurer : le
+gain réel est sans doute un peu plus petit. L'effet d'un calendrier plus ou
+moins difficile sur les buts déjà marqués n'est pas corrigé.
+
+**Régression** : `tests/test_forces_saison.py` rejoue les 160 matchs réels
+(`tests/fixtures/resultats-2026-27-gw1-16.csv`, scores publics) et exige que le
+moteur corrigé batte l'ancien d'au moins 0,01.
