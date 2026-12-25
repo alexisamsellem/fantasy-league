@@ -20,13 +20,45 @@ def team_strengths(bootstrap):
                     "strength_defence_home", "strength_defence_away")}
 
 
+def _blend_current_season(factors, fixtures):
+    """Mélange en place les forces d'avant-saison et les buts déjà marqués.
+
+    Le poids de la saison en cours croît avec les matchs joués n :
+    n / (n + TEAM_PRIOR_MATCHES). Les scores suffisent : les xG n'ont pas
+    apporté de gain mesurable (A14)."""
+    played = [f for f in fixtures if f.get("finished")
+              and f.get("team_h_score") is not None
+              and f.get("team_a_score") is not None]
+    goals = sum(f["team_h_score"] + f["team_a_score"] for f in played)
+    if not goals:
+        return
+    mean = goals / (2.0 * len(played))
+    for tid, v in factors.items():
+        scored = conceded = n = 0
+        for f in played:
+            if tid == f["team_h"]:
+                gf, ga = f["team_h_score"], f["team_a_score"]
+            elif tid == f["team_a"]:
+                gf, ga = f["team_a_score"], f["team_h_score"]
+            else:
+                continue
+            scored, conceded, n = scored + gf, conceded + ga, n + 1
+        if not n:
+            continue
+        k = priors.TEAM_PRIOR_MATCHES
+        v["att"] = (scored / mean + k * v["att"]) / (n + k)
+        v["def"] = (conceded / mean + k * v["def"]) / (n + k)
+        v["source"] += f" + {n} matchs de la saison en cours"
+
+
 def team_factors(parsed):
     """{team_id: {att, def, promoted, source}} — multiplicateurs relatifs à 1.
 
-    Priorité à la référence publique locale (buts pour/contre de la saison
-    précédente, promus traités à part). À défaut, les ratings `strength_*` FPL,
-    dont le statut reste [R] NON VALIDÉ : c'est marqué dans `source` et rendu
-    dans le rapport."""
+    Point de départ : la référence publique locale (buts pour/contre de la
+    saison précédente, promus traités à part). À défaut, les ratings
+    `strength_*` FPL, dont le statut reste [R] NON VALIDÉ : c'est marqué dans
+    `source` et rendu dans le rapport. Les scores de la saison en cours s'y
+    mélangent ensuite, de plus en plus fort (A14)."""
     cached = parsed.get("_team_factors")
     if cached is not None:
         return cached
@@ -62,6 +94,7 @@ def team_factors(parsed):
                             "def": (m_def / dfn) if dfn else 1.0,
                             "promoted": False,
                             "source": "ratings FPL strength_* [R NON VALIDÉ]"}
+    _blend_current_season(out, parsed.get("fixtures") or [])
     lo, hi = priors.OPP_FACTOR_CLAMP
     for v in out.values():
         v["att"] = max(lo, min(hi, v["att"]))

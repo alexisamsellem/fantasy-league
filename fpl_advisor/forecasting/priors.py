@@ -256,6 +256,10 @@ HOME_ADVANTAGE = 1.12                   # [H]
 PROMOTED_ATTACK = 0.82                  # promus : attaque plus faible [H]
 PROMOTED_DEFENCE = 1.18                 # promus : encaissent davantage [H]
 OPP_FACTOR_CLAMP = (0.65, 1.55)
+# La force d'un club l'an dernier vaut 15 matchs de cette saison (A14). MESURÉ
+# sur les GW2-GW16 2026/27, sans voir le futur : meilleure prévision des buts,
+# sur un plateau large (de 8 à 30 matchs, les écarts sont négligeables).
+TEAM_PRIOR_MATCHES = 15.0
 
 
 # ------------------------------------------------------------------ shrinkage ----
