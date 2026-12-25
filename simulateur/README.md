@@ -26,6 +26,43 @@ applique tout seul : si changer l'avenir change une décision passée, il échou
 - `2025-26` est l'examen final, à passer une seule fois. Le programme la refuse
   sans `--examen-final`.
 
+## Étape 3 : décider (25/12/2026)
+
+**Retenu : modèle « mélange », politique simple, jokers au calendrier.**
+
+| Prévisions | Décisions | Points par saison | Contre les mails actuels, par journée (IC 90 %) |
+|---|---|---|---|
+| **mélange** | **simple** | **2356** | **+4,4 (+2,7 ; +6,2)** |
+| mélange | celles des mails | 2346 | +4,1 (+2,5 ; +5,8) |
+| moteur | simple | 2277 | +2,3 (+1,4 ; +3,3) |
+| moteur | celles des mails | 2190 | référence |
+
+« Celles des mails » : un échange au plus par semaine, seuil de +2 points sur
+trois journées, jamais de transfert payant (`--politiques mails`). Les jokers
+sont joués pareil dans les quatre cas. La politique simple peut faire plusieurs
+transferts, et jusqu'à deux payants quand le calcul le justifie.
+
+**Essayé et abandonné : planifier cinq semaines d'un coup**, jokers compris.
+Gain de +0,3 point par journée contre la politique simple (−0,7 ; +1,2), avec
+six réglages essayés. Trop peu pour 170 lignes de plus. Le code est au commit
+`d616d94`.
+
+**Où sont les points ?** Chaque ligne change une seule chose (3 parties par
+saison) :
+
+| Changement | Écart par journée (IC 90 %) |
+|---|---|
+| Ne jouer aucun joker | −2,9 (−4,1 ; −1,7), soit −108 points par saison |
+| Sans wildcard | −1,5 (−2,5 ; −0,7) |
+| Sans banc renforcé | −0,7 (−1,1 ; −0,4) |
+| Sans triple capitaine | −0,6 (−1,0 ; −0,2) |
+| Sans free hit | −0,3 (−1,0 ; +0,4) |
+| Jokers à des dates au hasard | −1,1 (−2,4 ; +0,2) |
+| Savoir d'avance qui ne jouera pas du tout | +0,2 (−0,5 ; +0,9) |
+| Savoir d'avance qui jouera 60 minutes | +2,1 (+1,2 ; +2,9), le plafond d'une veille des compositions |
+
+Savoir qui est absent rapporte peu, parce que le banc remplace déjà les absents.
+
 ## Étape 2 : le modèle entraîné (25/12/2026)
 
 `modele.py` apprend sur les saisons passées à prévoir les points par match. Il

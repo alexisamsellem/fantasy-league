@@ -134,6 +134,11 @@ class SaisonTests(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertNotEqual(a, c)
 
+    def test_la_politique_des_mails_fait_au_plus_un_transfert_gratuit(self):
+        p = _jouer(saison(), "forme", max_transferts=1, max_payants=0)
+        self.assertEqual(max(len(j.decision.entrants) for j in p.journees[1:]), 1)
+        self.assertEqual(sum(j.cout for j in p.journees), 0)
+
     def test_plan_jokers_un_par_journee_et_chaque_joker_deux_fois(self):
         plan = plan_jokers({g: [] for g in range(1, 39)})
         self.assertEqual(sorted(plan.values()), sorted(regles.JOKERS * 2))

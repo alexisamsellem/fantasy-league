@@ -11,8 +11,6 @@ from scipy.sparse import coo_array
 from . import regles
 from .partie import Decision
 
-MAX_PAYANTS = 2                # au plus −8 par journée
-
 
 def plan_jokers(calendrier):
     """Quand jouer chaque joker, d'après le calendrier seul.
@@ -46,12 +44,14 @@ def plan_jokers(calendrier):
 
 class Politique:
     def __init__(self, prevision, horizon=5, actualisation=0.85, poids_banc=0.08,
-                 valeur_transfert=1.0, jokers=True, variation=0):
+                 valeur_transfert=1.0, jokers=True, variation=0,
+                 max_payants=2, max_transferts=regles.MAX_TRANSFERTS + 2):
         self.prevision = prevision
         self.nom = getattr(prevision, "nom", getattr(prevision, "__name__", "?"))
         self.horizon, self.actualisation = horizon, actualisation
         self.poids_banc, self.valeur_transfert = poids_banc, valeur_transfert
         self.jokers, self.variation = jokers, variation
+        self.max_payants, self.max_transferts = max_payants, max_transferts
 
     def commencer(self, saison):
         if self.jokers is True:
@@ -73,7 +73,7 @@ class Politique:
             ep = {i: v * (1 + 0.05 * r.standard_normal(len(v))) for i, v in ep.items()}
         return ep
 
-    def _candidats(self, vue, ep, etat, part=1.0):
+    def _candidats(self, vue, ep, etat):
         garde = set(etat.effectif)
         total = {i: ep[i].sum() for i in vue.joueurs}
         for poste, n in regles.EFFECTIF.items():
@@ -81,7 +81,7 @@ class Politique:
             for cle, k in ((lambda i: -ep[i][0], 14), (lambda i: -total[i], 18),
                            (lambda i: -total[i] / vue.prix[i], 12),
                            (lambda i: (vue.prix[i], -total[i]), 6)):
-                garde |= set(sorted(ids, key=lambda i: (cle(i), i))[:round(k * part)])
+                garde |= set(sorted(ids, key=lambda i: (cle(i), i))[:k])
         return sorted(garde)
 
     def decider(self, vue, etat):
@@ -141,12 +141,13 @@ class Politique:
         if not gratuit:
             contrainte(np.append(S, H), np.append(1 - possede, -1), 0, etat.libres)
             bas[-1] = -np.inf
+            contrainte(S, 1 - possede, 0, self.max_transferts)
         lignes = np.concatenate([np.full(len(cols), r) for r, (cols, _) in enumerate(L)])
         A = coo_array((np.concatenate([v for _, v in L]),
                        (lignes, np.concatenate([k for k, _ in L]))),
                       shape=(len(L), H + 1)).tocsr()
         borne = np.ones(H + 1)
-        borne[H] = MAX_PAYANTS
+        borne[H] = self.max_payants
         r = milp(c, constraints=LinearConstraint(A, bas, haut),
                  integrality=np.ones(H + 1), bounds=Bounds(0, borne),
                  options={"mip_rel_gap": 1e-4, "time_limit": 20})

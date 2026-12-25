@@ -17,20 +17,17 @@ import numpy as np
 from . import classement, donnees
 from .modele import HORIZON, MODELES, _garde
 from .partie import jouer
-from .planificateur import Planificateur
 from .politique import Politique
 from .strategies import STRATEGIES
 
 METHODES = {**STRATEGIES, **MODELES}
-# Façons de décider. Une seule chose change à chaque fois par rapport à « plan ».
+# Façons de décider, à prévisions égales.
 POLITIQUES = {
     "simple": (Politique, {}),
-    "plan": (Planificateur, {}),
-    "plan-3": (Planificateur, {"horizon": 3}),
-    "plan-sans-payant": (Planificateur, {"max_payants": 0}),
-    "plan-patient": (Planificateur, {"valeur_transfert": 2.0}),
-    "plan-presse": (Planificateur, {"valeur_transfert": 0.3}),
-    "plan-myope": (Planificateur, {"actualisation": 0.7}),
+    # La règle des mails actuels : un échange au plus, seuil de +2 points sur
+    # trois journées, jamais de transfert payant.
+    "mails": (Politique, {"horizon": 3, "actualisation": 1.0, "valeur_transfert": 2.0,
+                          "max_transferts": 1, "max_payants": 0}),
 }
 
 SORTIE = Path("data/simulateur")
