@@ -65,7 +65,15 @@ class Politique:
         if hasattr(self.prevision, "commencer"):
             self.prevision.commencer(saison)
 
-    def _candidats(self, vue, ep, etat):
+    def _previsions(self, vue, gws):
+        ep = self.prevision(vue, gws)
+        ep = {i: np.asarray(ep.get(i, np.zeros(len(gws))), float) for i in vue.joueurs}
+        if self.variation:               # ±5 % : même saison, autre chemin
+            r = np.random.default_rng([self.variation, vue.gw])
+            ep = {i: v * (1 + 0.05 * r.standard_normal(len(v))) for i, v in ep.items()}
+        return ep
+
+    def _candidats(self, vue, ep, etat, part=1.0):
         garde = set(etat.effectif)
         total = {i: ep[i].sum() for i in vue.joueurs}
         for poste, n in regles.EFFECTIF.items():
@@ -73,16 +81,12 @@ class Politique:
             for cle, k in ((lambda i: -ep[i][0], 14), (lambda i: -total[i], 18),
                            (lambda i: -total[i] / vue.prix[i], 12),
                            (lambda i: (vue.prix[i], -total[i]), 6)):
-                garde |= set(sorted(ids, key=lambda i: (cle(i), i))[:k])
+                garde |= set(sorted(ids, key=lambda i: (cle(i), i))[:round(k * part)])
         return sorted(garde)
 
     def decider(self, vue, etat):
         gws = [g for g in range(vue.gw, vue.gw + self.horizon) if g in vue.calendrier]
-        ep = self.prevision(vue, gws)
-        ep = {i: np.asarray(ep.get(i, np.zeros(len(gws))), float) for i in vue.joueurs}
-        if self.variation:               # ±5 % : même saison, autre chemin
-            r = np.random.default_rng([self.variation, vue.gw])
-            ep = {i: v * (1 + 0.05 * r.standard_normal(len(v))) for i, v in ep.items()}
+        ep = self._previsions(vue, gws)
         joker = self.plan.get(vue.gw)
         premiere = not etat.effectif
         if joker == "freehit":
@@ -151,6 +155,10 @@ class Politique:
         x = r.x > 0.5
         effectif = [ids[k] for k in range(n) if x[S[k]]]
         onze = [ids[k] for k in range(n) if x[X[k]]]
+        return self._decision(vue, etat, effectif, onze, ep, joker)
+
+    def _decision(self, vue, etat, effectif, onze, ep, joker):
+        """Capitaine, vice et ordre du banc, puis la décision complète."""
         if joker == "bboost":            # le onze n'est pas unique : on le refait
             onze = self._onze(effectif, {i: ep[i][0] for i in effectif}, vue.poste)
         jour = lambda i: (-ep[i][0], i)                         # noqa: E731

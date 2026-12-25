@@ -5,7 +5,7 @@ import copy
 import unittest
 
 from simulateur import donnees, regles
-from simulateur.partie import Decision, DecisionIllegale, Etat, appliquer, jouer
+from simulateur.partie import Decision, DecisionIllegale, appliquer, jouer
 from simulateur.politique import Politique, plan_jokers
 from simulateur.strategies import STRATEGIES
 from simulateur.tests.fabrique import saison
