@@ -73,3 +73,10 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - `python3 -m recherche.parties_neuves --essai X.py` : rejoue contre le service sur les parties 12 à 35. Réservé à la fin,
   une seule version. Vérifié : redonne le journal sur les parties 0 à 11.
 - En cours (26/12, 13 h UTC) : prévisions vague 1, décisions vague 1, contribution défensive.
+- **Contribution défensive (essai 11, `rapports/defense.md`)** : rejeté comme prévu (une seule saison bouge). 2025-26 : +33 (-35 ; +96),
+  caché +70 (0 ; +140). Vérif 2026-27, J1 à J16, une recette : -17 en 16 journées (-45 ; +15). Oubli réel, gain non prouvé.
+  Greffe : `recherche/greffe_defense.py`. À proposer à l'utilisateur comme correction de barème, jamais comme gain acquis.
+- 2026-27 rejouable par l'API (J1 à J16, sans blessés datés, déjà utilisée une fois) : service 999 points, 62 par journée.
+- **Demande de l'utilisateur (26/12)** : pourquoi 2600 hors d'atteinte, penser comme les experts. En cours : contre-expertise du
+  plafond (`rapports/contre-expertise.md`), nouvelles sources (`rapports/nouvelles-sources.md` : très bons managers,
+  compositions probables, cotes par joueur, prévisions publiques). Source payante ou nouvelle = accord de l'utilisateur.

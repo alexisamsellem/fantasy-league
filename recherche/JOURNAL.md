@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**10 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**11 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : le système en service, tel que les mails l'utilisent (avec les blessés).**
 
@@ -20,6 +20,7 @@
 | 8 | Options, un onze par semaine à venir | Comme l'essai 7, mais le programme choisit un onze et un capitaine différents pour chaque semaine future au lieu d'un seul : mieux pour les journées blanches, doubles et de joker | 2374 | +0,71 (−0,24 ; +1,67) | 4/6 | +0,71 (−0,24 ; +1,67) | +0,63 (−0,35 ; +1,63) | +0,81 (−0,17 ; +1,84) | rejeté | l'écart peut venir de la chance |
 | 9 | Réunion 1 : jokers par gain prévu et prévisions refaites | Les dates des jokers par gain prévu (essai 2) et les prévisions refaites (essai 4) gagnent des points à des endroits différents : réunies, elles s'additionnent. Corrigé d'avance : part d'écart réalisée mesurée sur les cinq autres saisons, wildcard sans valeur après J38 | 2380 | +0,87 (−0,31 ; +2,06) | 4/6 | +0,87 (−0,31 ; +2,06) | +0,80 (−0,35 ; +1,94) | +1,38 (+0,31 ; +2,46) | rejeté | l'écart peut venir de la chance |
 | 10 | Mélange plus linéaire, niveau durable, temps de jeu à cinq journées | Essai 4, plus : note durable du joueur (saison, saison passée, prix) croisée avec l'adversaire ; chance de 60 minutes jusqu'à J+4 en morceaux ; linéaire à moitié du mélange pour les joueurs chers | 2371 | +0,63 (−0,18 ; +1,42) | 4/6 | +0,63 (−0,18 ; +1,42) | +0,55 (−0,23 ; +1,33) | — | rejeté | l'écart peut venir de la chance |
+| 11 | Contribution défensive | Depuis 2025-26, 2 points au-dessus d'un seuil d'actions défensives : le modèle n'en voit que 15 à 20 %. On les retire de la forme récente et on ajoute la valeur attendue de chaque joueur. Les cinq autres saisons ne doivent pas bouger | 2352 | +0,15 (−0,15 ; +0,42) | 1/6 | +0,15 (−0,15 ; +0,42) | +0,07 (−0,34 ; +0,49) | +0,31 (+0,01 ; +0,62) | rejeté | gagne 1 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
 
 ## Détail par saison
 
@@ -35,3 +36,4 @@
 | 8 | 2298 | 2525 | 2448 | 2382 | 2343 | 2246 | 702 s |
 | 9 | 2340 | 2447 | 2376 | 2473 | 2298 | 2344 | 506 s |
 | 10 | 2377 | 2356 | 2326 | 2496 | 2346 | 2323 | 541 s |
+| 11 | 2353 | 2409 | 2409 | 2379 | 2241 | 2324 | 483 s |
