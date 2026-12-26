@@ -118,3 +118,6 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   Parties neuves : toujours une seule version, le champion final. L'essai 30 n'y a pas droit.
 - La mesure « équipe tenue » bruitait trop les prévisions (12 % au lieu de 5 %) : elle trompait. Précision réelle hors jeu : ±0,2.
 - En cours : décisions vague 2 ; préparation de l'examen (lanceur, épreuve sans xG, blessés, cotes) ; vague « regard neuf ».
+- **Décisions, vague 2 finie** (essais 25, 28 ; `rapports/essais-decisions-2.md`). Écartés hors jeu : tirages multiples, agir ou attendre, dates de jokers,
+  départ en vue d'un wildcard, effectif flexible, ordre du banc. Le meilleur de 24 calendriers de jokers choisi après coup ne gagne que +11 à +13.
+  Fragilité à dire : sans 2024-25, le gain de l'essai 28 sur l'essai 12 tombe à +6 en normal et +14 en caché. Famille fermée.

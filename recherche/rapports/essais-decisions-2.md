@@ -10,7 +10,7 @@ C'était le plus haut total en normal comme en caché, même sans être champion
 - **D'où vient le gain** : surtout de la réunion 3 (+25 en normal, +22 en caché), un peu de l'idée neuve (+15 et +9).
 - **Idée neuve gardée** : un titulaire absent est remplacé par le banc. À points prévus égaux, un joueur incertain vaut donc
   un peu plus.
-- **Les autres idées ne donnent rien de mesurable.** Presque tout tient entre −4 et +5 points par saison. Les décisions sont
+- **Les autres idées ne donnent rien de mesurable.** Presque tout tient entre −6 et +5 points par saison. Les décisions sont
   proches de leur plafond, pour ces prévisions.
 - Deux essais au juge au lieu de six à huit : aucune autre idée n'a passé le tri hors jeu.
 
@@ -55,7 +55,7 @@ Contre le système en service réel, l'essai 28 fait +1,82 par journée (+0,86 ;
 | Idée | Ce qui a été fait | Normal | Caché | Conclusion |
 |---|---|---|---|---|
 | **a. Plusieurs tirages : les modèles du mélange** | Cinq futurs, un par modèle. Jusqu'à six premiers pas possibles, chacun jugé sur les cinq futurs, la suite du plan s'y adaptant (6 parties) | +2 (±3) | +4 (±3) | 3 saisons sur 6 ; il ne change qu'une décision sur 32 (une partie) et coûte six fois le temps de calcul |
-| **b. Agir ou attendre** | 12 futurs simulés : la prévision d'un joueur bouge d'une semaine à l'autre comme on l'a mesuré sur les autres saisons | voir plus bas | | |
+| **b. Agir ou attendre** | 12 futurs simulés : la prévision d'un joueur bouge en une semaine comme on l'a mesuré sur les autres saisons. Seuil fixe réduit de moitié, puisque l'attente est comptée à part (6 parties, contre l'essai 28) | −6 + (±3) | −1 + (±4) | 1 et 2 saisons sur 6, huit fois plus lent. Le seuil réduit seul donne −3 et −4 : simuler ne fait pas mieux que le seuil fixe |
 | **c. Dates de jokers et transferts ensemble** | 24 calendriers de jokers au hasard, le plan averti à chaque fois | meilleur des 24, choisi après coup : +11 | +13 | Le plafond est trop bas. Nos dates battent déjà le hasard de 28 à 30 points |
 | **d. Départ en vue d'un wildcard** | Même mesure : premier wildcard entre J2 et J5, J6 et J10, J11 et J15, J16 et J19 | +5, +12, −6, −11 | +1, +12, −6, −10 | La règle actuelle le met déjà en J9 dans la plupart des cas |
 | **e. Effectif flexible** | Régression : que valent, cinq à neuf semaines plus tard, banque, prix, clubs, banc ? Seul le banc comptait. Banc plus lourd à la fin du plan (12 parties) | +2 (±1) | +1 (±1) | Trop petit |
@@ -81,7 +81,7 @@ ces joueurs sont rarement au bord d'un choix. À signaler au worker prévisions,
 
 1. **Les prévisions sont justes en moyenne, donc le plan sur la prévision moyenne est presque le meilleur.** Un tirage de plus ou une prudence
    de plus n'a rien à corriger. La prévision d'un joueur change peu en une semaine (médiane +2 %) et ne s'annonce pas.
-2. **Le tri hors jeu a été utile.** À deux parties, le banc de fin de plan gagnait +8 ; à douze, +1. Ne rien conclure sous six parties, même
+2. **Le tri hors jeu a été utile.** À deux parties, le banc de fin de plan gagnait +8 et l'attente simulée +3 à +8 ; avec plus de parties, il ne reste rien. Ne rien conclure sous six parties, même
    en points attendus.
 3. **La suite est dans les prévisions**, et d'abord en 2025-26, où l'essai 28 perd 70 points sur l'essai 12.
 

@@ -34,7 +34,7 @@ from simulateur.partie import jouer
 RACINE = Path(__file__).resolve().parent.parent
 DOSSIER = RACINE / "data/recherche/labo-decisions"
 CHAMPION = DOSSIER / os.environ.get("BASE", "b17.py")         # copie figée de la base étudiée
-REFERENCE = DOSSIER / os.environ.get("REF", "ref17.py")      # base + plan : ce qu'il faut battre
+REFERENCE = DOSSIER / os.environ.get("REF", "q28.py")      # base + plan : ce qu'il faut battre
 PARTIES = int(os.environ.get("PARTIES", 2))
 
 
@@ -221,7 +221,7 @@ def completer(d):
     """Ajoute la note « auto » aux parties qui ne l'ont pas."""
     for (n, voile), ps in d["saisons"].items():
         f = DOSSIER / f"p1-{n}-{voile}.pkl"
-        if all("auto" in p for p in ps.values()) or CHAMPION.stem != "b17" or not f.exists():
+        if all("auto" in p for p in ps.values()) or not CHAMPION.stem.startswith("b17") or not f.exists():
             continue
         if (n, voile) not in _jour:
             E, P = lire_previsions(n, voile), pickle.loads(f.read_bytes())
@@ -340,7 +340,7 @@ if __name__ == "__main__":
     os.makedirs(DOSSIER / f"parties-{CHAMPION.stem}", exist_ok=True)
     if sys.argv[1] == "preparer":
         with ProcessPoolExecutor(2) as ex:
-            for n in ex.map(preparer_17 if CHAMPION.stem == "b17" else preparer, guichet.JOUABLES):
+            for n in ex.map(preparer_17 if CHAMPION.stem.startswith("b17") else preparer, guichet.JOUABLES):
                 print(n, flush=True)
     elif sys.argv[1] == "jouer":
         listes = [reglages(t) for t in sys.argv[3:]] or [{}]
