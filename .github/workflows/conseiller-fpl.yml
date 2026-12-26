@@ -73,6 +73,15 @@ jobs:
         id: plan
         run: python3 scripts/envois.py planifier ${{ inputs.forcer && '--forcer' || '' }}
 
+      # Le nouveau système a besoin de ces deux bibliothèques. Si l'installation
+      # échoue, le mail de l'ancien calcul part quand même (fpl_advisor/systeme.py).
+      - name: Installer le calcul du nouveau système
+        if: steps.plan.outputs.agir == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          python3 -m pip install --quiet --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+
       - name: Tests (un moteur cassé ne conseille rien)
         if: steps.plan.outputs.agir == 'true'
         run: python3 -m unittest discover -s tests

@@ -120,7 +120,7 @@ def collect_all(cfg, data_dir="data", with_history=False):
     get_json(f"/entry/{tid}/transfers/", store, f"entry-{tid}-transfers")
     last = closed[-1] if closed else None
     if last:
-        get_json(f"/entry/{tid}/event/{last}/picks/", store, f"entry-{tid}-gw{last}-picks")
+        _collect_picks(store, tid, last)
 
     # Classements des ligues (pagination bornée) puis picks des rivaux.
     # Un même manager peut appartenir à plusieurs ligues : ses picks ne sont
@@ -147,6 +147,16 @@ def collect_all(cfg, data_dir="data", with_history=False):
             get_json(f"/entry/{rid}/history/", store, f"entry-{rid}-history")
 
     return store.dir
+
+
+def _collect_picks(store, tid, last):
+    """Mon équipe à la dernière journée close. Après un free hit, elle est
+    temporaire : la vraie est celle de la journée d'avant."""
+    data, _ = get_json(f"/entry/{tid}/event/{last}/picks/", store,
+                       f"entry-{tid}-gw{last}-picks")
+    if data and data.get("active_chip") == "freehit" and last > 1:
+        get_json(f"/entry/{tid}/event/{last - 1}/picks/", store,
+                 f"entry-{tid}-gw{last - 1}-picks")
 
 
 def _collect_leagues(store, cfg):
@@ -310,6 +320,8 @@ def load_snapshot(run_dir, cfg):
             "history": _read(run_dir, f"entry-{tid}-history"),
             "transfers": _read(run_dir, f"entry-{tid}-transfers"),
             "picks": _read(run_dir, f"entry-{tid}-gw{last}-picks") if last else None,
+            "picks_avant_freehit": (_read(run_dir, f"entry-{tid}-gw{last - 1}-picks")
+                                    if last else None),
         },
         "standings": standings,
         "rivals": rivals,

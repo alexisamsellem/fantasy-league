@@ -8,7 +8,7 @@ Le rapport contient des données personnelles (effectif, ligue, noms) : il est
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import bilan, mail, rivals
+from . import bilan, mail, mail_systeme, rivals
 from .evaluation import quality
 
 POS = {1: "GB", 2: "DEF", 3: "MIL", 4: "ATT"}
@@ -531,9 +531,10 @@ def write_email(rec, data_dir="data", pieces=None):
     base = out / f"GW{rec['gw']}-mail"
     html = base.with_suffix(".html")
     texte = base.with_suffix(".txt")
-    html.write_text(mail.render_html(rec, pieces=pieces), encoding="utf-8")
-    texte.write_text(mail.render_texte(rec, pieces=pieces), encoding="utf-8")
-    (out / f"GW{rec['gw']}-sujet.txt").write_text(mail.sujet(rec), encoding="utf-8")
+    rendu = mail_systeme if rec.get("systeme") else mail
+    html.write_text(rendu.render_html(rec, pieces=pieces), encoding="utf-8")
+    texte.write_text(rendu.render_texte(rec, pieces=pieces), encoding="utf-8")
+    (out / f"GW{rec['gw']}-sujet.txt").write_text(rendu.sujet(rec), encoding="utf-8")
     return html, texte
 
 

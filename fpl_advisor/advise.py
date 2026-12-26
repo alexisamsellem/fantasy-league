@@ -13,7 +13,7 @@ rejouable à partir du seul contrat ; tout ce qui est en dessous est du contexte
 qui ne doit influencer aucune projection.
 """
 
-from . import chips, weekly
+from . import chips, systeme, weekly
 from .rivals import exposure_conflicts, league_views
 
 
@@ -55,4 +55,5 @@ def build_recommendation(parsed, now=None, freeze_to=None):
                 "exposure": vues[0]["exposure"] if vues else [],
                 "exposure_meta": vues[0]["meta"] if vues else {},
                 "standings": vues[0]["standings"] if vues else {}})
+    rec["systeme"], rec["systeme_erreur"] = systeme.conseiller(parsed, rec)
     return rec

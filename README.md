@@ -85,6 +85,12 @@ suivante), `audit-effectif` et `freeze` (sections ci-dessous).
 écrit la trace auditable des projections utilisées, sans aucune donnée
 personnelle.
 
+## Mesurer une idée avant de l'adopter
+
+`simulateur/` rejoue cinq saisons passées et note chaque méthode en points :
+`python3 -m simulateur`. Il demande `numpy` et `scipy`, le conseiller non.
+Résultats et mode d'emploi : `simulateur/README.md`.
+
 ## Le faire tourner tout seul (GitHub Actions)
 
 `.github/workflows/conseiller-fpl.yml` remplace la machine du manager. Il
@@ -117,7 +123,16 @@ avec un préavis médian de 9 h au lieu de 5 h. Les deadlines du samedi ne chang
 pas. Pour un envoi à heure exacte, il faudrait un déclencheur externe (voir
 `docs/anomalies-constatees.md`, A13).
 
-Le mail lui-même est court : la décision en tête, puis POURQUOI, dans l'ordre —
+**À partir de la GW18, le mail suit le nouveau système** (`fpl_advisor/systeme.py`) :
+un modèle entraîné sur cinq saisons, qui décide les transferts, le capitaine et
+le joker de la semaine. Il a réussi son examen sur une saison jamais vue (2275
+points contre 1978 pour l'ancienne règle, voir `simulateur/README.md`).
+L'ancien calcul reste affiché dessous jusqu'à la GW20, et part en pièce jointe.
+Si le nouveau système échoue, le mail de l'ancien calcul part à sa place. Le
+rappel ne change le conseil que si un joueur conseillé s'est blessé entre-temps.
+Après un Free Hit, il repart de l'équipe d'avant au lieu de se bloquer.
+
+Le mail de l'ancien calcul est court : la décision en tête, puis POURQUOI, dans l'ordre —
 quel fait a produit quelle conséquence. Le rapport Markdown complet (douze
 contrôles, projections joueur par joueur, trois scénarios) part en pièce
 jointe : le mail décide, les pièces jointes prouvent. HTML et texte sont

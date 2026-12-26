@@ -56,6 +56,11 @@ def _advise(parsed, data_dir, freeze_to=None, moment=None,
         envois.sortie(envoyer="true" if envoyer else "false")
     path = write_report(rec, data_dir)
     html, texte = write_email(rec, data_dir)
+    if rec.get("systeme"):
+        print("Nouveau système : le mail suit son conseil.")
+    elif rec.get("systeme_erreur"):
+        print("::warning::Nouveau système indisponible, mail de l'ancien calcul — "
+              + rec["systeme_erreur"].replace("\n", " ")[:300])
     band, v = (rec.get("apres_transfert") or rec)["armband"], rec["verdict"]
     if rec.get("frozen_projections"):
         print(f"Projections figées : {rec['frozen_projections']}")
