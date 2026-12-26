@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**0 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**7 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : le système en service, tel que les mails l'utilisent (avec les blessés).**
 
@@ -10,8 +10,22 @@
 
 | N° | Essai | Ce qu'on espérait | Points par saison | Contre le champion | Saisons gagnées | Contre le service réel | Contre le service du simulateur | Calendrier caché | Verdict | Pourquoi |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Effectif préparé pour les jokers prévus | Les transferts et le wildcard savent quels jokers viennent : banc compté plein la semaine du banc renforcé, semaines sans cet effectif comptées zéro (free hit, après wildcard), capitaine triple | 2369 | +0,59 (−0,03 ; +1,22) | 4/6 | +0,59 (−0,03 ; +1,22) | +0,51 (−0,14 ; +1,19) | +0,67 (+0,21 ; +1,15) | rejeté | l'écart peut venir de la chance |
+| 2 | Dates des jokers par valeur prévue | Chaque joker part la semaine où son gain prévu est le plus grand, tous choisis ensemble (affectation), l'effectif préparé comme à l'essai 1 | 2374 | +0,71 (−0,28 ; +1,70) | 3/6 | +0,71 (−0,28 ; +1,70) | +0,64 (−0,39 ; +1,68) | +1,41 (+0,64 ; +2,22) | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 3 | Jokers joués comme des options | Comme l'essai 2, mais un joker ne part que si le jouer maintenant bat la moyenne de scénarios : prévisions qui bougent, et journées doubles pas encore annoncées comme dans les autres saisons | 2358 | +0,30 (−0,70 ; +1,32) | 2/6 | +0,30 (−0,70 ; +1,32) | +0,22 (−0,80 ; +1,29) | +0,89 (+0,07 ; +1,74) | rejeté | gagne 2 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 4 | Prévisions refaites : clubs par les cotes, cible sans chance, variables fines | Force des clubs par loi de Poisson (scores, xG, cotes), arbres entraînés sur des points où une part de chance est retirée, présence apprise, 2025-26 à l'entraînement, trous xG de 2022-23 réparés | 2372 | +0,66 (−0,20 ; +1,47) | 4/6 | +0,66 (−0,20 ; +1,47) | +0,58 (−0,24 ; +1,38) | — | rejeté | l'écart peut venir de la chance |
+| 5 | Options, wildcard vu sur huit semaines | Comme l'essai 3, sans valeur inventée après J38, et l'équipe de départ comme celle du wildcard choisies sur huit semaines au lieu de cinq : elles servent longtemps | 2361 | +0,38 (−0,58 ; +1,39) | 2/6 | +0,38 (−0,58 ; +1,39) | +0,31 (−0,68 ; +1,33) | +1,01 (+0,13 ; +1,94) | rejeté | gagne 2 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 6 | Free hit au plus grand écart | Essai 1 (effectif préparé), et seul le free hit change de date : la semaine où l'équipe idéale dépasse le plus la nôtre, au lieu de la plus grosse journée blanche | 2357 | +0,26 (−0,33 ; +0,88) | 4/6 | +0,26 (−0,33 ; +0,88) | +0,19 (−0,41 ; +0,83) | +0,48 (−0,09 ; +1,08) | rejeté | l'écart peut venir de la chance |
+| 7 | Options, free hit compté à sa vraie valeur | Comme l'essai 5, mais le gain d'un free hit est corrigé d'après les autres saisons : surestimé en journée double, sûr en journée blanche | 2368 | +0,56 (−0,36 ; +1,54) | 3/6 | +0,56 (−0,36 ; +1,54) | +0,49 (−0,48 ; +1,49) | +1,01 (+0,13 ; +1,93) | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
 
 ## Détail par saison
 
 | N° | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 | Durée |
 |---|---|---|---|---|---|---|---|
+| 1 | 2364 | 2374 | 2446 | 2418 | 2344 | 2268 | 583 s |
+| 2 | 2303 | 2514 | 2406 | 2375 | 2300 | 2345 | 434 s |
+| 3 | 2306 | 2497 | 2387 | 2365 | 2329 | 2265 | 519 s |
+| 4 | 2391 | 2381 | 2369 | 2456 | 2255 | 2379 | 257 s |
+| 5 | 2321 | 2448 | 2399 | 2378 | 2348 | 2274 | 502 s |
+| 6 | 2366 | 2442 | 2413 | 2428 | 2239 | 2252 | 506 s |
+| 7 | 2323 | 2478 | 2399 | 2388 | 2350 | 2271 | 575 s |
