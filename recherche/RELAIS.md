@@ -62,3 +62,10 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   indice sur sept modèles seulement.
 - Essais 1 à 7 : tous rejetés, tous positifs (+0,26 à +0,71 par journée). Quasi-gagnants : 1, 2, 4.
   Prévu : un essai de réunion annoncé d'avance, puis parties neuves.
+- **Jokers, vague 1 finie** (essais 1, 2, 3, 5, 6, 7, 8 ; `rapports/essais-jokers-1.md`) : aucun gardé. L'essai 2 (dates par
+  gain prévu) fait +27 en normal (non prouvé) et +53 en caché (+0,64 à +2,22 par journée ; meilleur de sept, attendre +25 à +40).
+  Greffe : `python3 recherche/greffe_jokers.py <essai> <sortie>`. À corriger avant réunion : `VRAI_ECART` = 0,7 a vu
+  les points de la saison jouée ; le wildcard a une valeur après J38.
+- En cours : réunion n° 1 (essais 2 + 4 corrigés), prévisions vague 1, décisions vague 1.
+- À dire dans le rapport final : en calendrier normal, le système en service voit les doubles dès août, ce qui
+  avantage la référence. La règle de garde reste celle de l'utilisateur (calendrier normal ET caché).
