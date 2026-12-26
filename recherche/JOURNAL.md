@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**14 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**15 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : essai n° 12, Correction du modèle en service par le nouveau modèle**, 2375 points par saison, +0,75 (+0,08 ; +1,42) point par journée contre le système en service réel.
 
@@ -24,6 +24,7 @@
 | 12 | Correction du modèle en service par le nouveau modèle | Un tiers du modèle en service, deux tiers des prévisions de l essai 10 : erreurs différentes, écart moins bruité | 2375 | +0,75 (+0,08 ; +1,42) | 4/6 | +0,75 (+0,08 ; +1,42) | +0,67 (+0,02 ; +1,33) | +1,31 (+0,66 ; +1,94) | **gardé** | bat le champion sur toutes les règles |
 | 13 | Mélange large : réseau de neurones et arbres à signaux neufs | Deux familles de plus dans le mélange : un petit réseau, trois arbres qui lisent aussi coups de pied arrêtés, prévision officielle, retours de blessure, points laissés par l'adversaire et rotation | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 13.7) |
 | 14 | Plan avec transferts futurs | Le calcul prévoit aussi les transferts, le onze et le capitaine de chacune des quatre semaines suivantes (en fractions de joueur, donc vite), au lieu d'un effectif figé avec un seul onze | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 8.3) |
+| 15 | Mélange large, version rapide | Essai 13 coupé à 600 s ; mêmes modèles, arbres appris sur 30 % des lignes : réseau de neurones et arbres à signaux neufs en plus | 2392 | +0,45 (−0,01 ; +0,90) | 4/6 | +1,20 (+0,50 ; +1,89) | +1,12 (+0,47 ; +1,76) | — | rejeté | l'écart peut venir de la chance |
 
 ## Détail par saison
 
@@ -43,3 +44,4 @@
 | 12 | 2382 | 2395 | 2384 | 2453 | 2277 | 2359 | 1238 s |
 | 13 | — | — | — | — | — | — | 600 s |
 | 14 | — | — | — | — | — | — | 600 s |
+| 15 | 2411 | 2437 | 2375 | 2471 | 2311 | 2348 | 451 s |

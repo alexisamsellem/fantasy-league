@@ -90,3 +90,8 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   « 1 % = 30 points » : ne plus s'en servir pour trier des modèles. Suite : jokers (essai 2) sur le champion, compositions de
   spécialistes, niveau durable en correction après le modèle, mélange réglé sur les points, équipes des bons managers.
 - L'utilisateur veut UN topo à la fin. Ne l'interrompre que pour une décision (source payante, nouvelle source).
+- **Nouvelles sources (`rapports/nouvelles-sources.md`)** : bons managers = rien (0,01 % d'erreur) ; compositions = pas d'archive,
+  sites interdits aux robots ; cotes par joueur = 59 $ une fois, trois saisons, gain inconnu ; prévisions Solio = 0,8 % d'erreur
+  en moins sur cinq journées (environ +25, estimé), mais conditions interdisant robots et dérivés.
+  **Règle : ne pas utiliser Solio dans un essai ni dans les mails sans accord écrit.** À poser dans le topo final (Solio, 59 $).
+  `recherche/collecte_sources.py` n'est pas versé (il lit Solio) ; il disparaîtra avec le conteneur, le rapport suffit.
