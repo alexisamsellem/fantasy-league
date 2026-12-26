@@ -1,0 +1,32 @@
+# Fichier de relais
+
+**Objectif** : 2600 points par saison (68 par journée) ; en service : 2346 (62). Au moins
+50 essais, puis un seul examen sur 2016-17 à 2019-20, puis pull request en brouillon si
+réussi. L'utilisateur décide de la fusion. Rapport final en français simple, en points.
+
+## Décisions de l'utilisateur (26/12/2026)
+- Données extérieures permises : cotes d'avant-match, blessés datés, tirs Understat.
+- Un essai doit battre la **meilleure version du moment** : moyenne > 0, au moins 4 saisons
+  sur 6, IC 90 % > 0. Le journal donne aussi l'écart avec le système en service.
+- Règle d'examen : `docs/superpowers/specs/2026-12-26-examen-2016-2020.md`.
+- Un gain qui disparaît quand les journées doubles sont cachées jusqu'à leur annonce
+  est rejeté (à défaut de date : 4 semaines avant).
+- Push régulier sur `claude/peaceful-franklin-2rmufu` (public). PR en brouillon seulement
+  si l'examen est réussi. Aucun mail de test. Session de reprise autorisée vers 400k tokens.
+
+## Règles de travail
+Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : Sonnet 5.6
+(mécanique), Opus 5.6 low/medium/high. Consignes : `recherche/CONSIGNES.md`.
+
+## Plan et état
+| Tâche | Worker | État | Résultat |
+|---|---|---|---|
+| A. Banc d'essai, journal, anti-fuite | Opus high | en cours | `recherche/juge.py`, `essai.py` |
+| B. Blessés datés, calendrier tel que connu | Opus medium | en cours | `rapports/donnees-datees.md` |
+| C. Cotes et Understat | Sonnet medium | en cours | `rapports/cotes-understat.md` |
+| D. Idées : article, professionnels du FPL | Opus low | en cours | `rapports/idees.md` |
+| E. Reconstruction des saisons cachées | Opus medium | en cours | `rapports/saisons-cachees.md` |
+| F. Diagnostic : où se perdent les points | Opus medium | après A | |
+| G. Essais (50 au moins) | selon l'essai | après F | `recherche/JOURNAL.md` |
+| H. Examen, une fois | Opus high | | |
+| I. Branchement mails, relecture, PR | Opus high | | |
