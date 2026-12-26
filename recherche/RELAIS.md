@@ -21,13 +21,13 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 ## Plan et état
 | Tâche | Worker | État | Résultat |
 |---|---|---|---|
-| A. Banc d'essai, journal, anti-fuite | Opus high | en cours | `recherche/juge.py`, `essai.py` |
+| A. Banc d'essai, journal, anti-fuite | Opus high | fait | `rapports/banc-essai.md` (mode d'emploi) |
 | B. Blessés datés, calendrier tel que connu | Opus medium | fait, vérifié | `rapports/donnees-datees.md` |
 | C. Cotes et Understat | Sonnet medium | fait, vérifié | `rapports/cotes-understat.md` |
 | D. Idées : article, professionnels du FPL | Opus low | fait | `rapports/idees.md` |
 | E. Reconstruction des saisons cachées | Opus medium | fait, vérifié | `rapports/saisons-cachees.md` |
-| F. Diagnostic : où se perdent les points | Opus medium | après A | |
-| G. Essais (50 au moins) | selon l'essai | après F | `recherche/JOURNAL.md` |
+| F. Diagnostic : où se perdent les points | Opus high | en cours | `rapports/diagnostic.md` |
+| G. Essais (50 au moins) | Opus medium et high, par famille | en cours | `recherche/JOURNAL.md` |
 | H. Examen, une fois | Opus high | | |
 | I. Branchement mails, relecture, PR | Opus high | | |
 
@@ -47,3 +47,10 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   mails), absent de trois saisons cachées, trou en 2024-25. L'API FPL donne xG et xA depuis 2022-23.
 - Vu 16 h avant : annoncé 0 % → 99,4 % ne jouent pas ; 25 % → 92 % ; 50 % → 73 % ; 75 % → 54 %.
   Mail plus tardif : 6 points par saison au plus pour les blessures (estimation grossière).
+- **Références (12 parties)** : en service réel 2347 en calendrier normal, **2307 en calendrier
+  caché** (le vrai niveau). Sans blessés : 2350 et 2303. Les blessés ne rapportent rien de mesurable.
+- Un essai nul passe environ 6 fois sur 100. Avant l'examen : rejouer le champion final sur des
+  parties neuves (12 à 35). L'examen demandera son propre lanceur (le juge refuse ces saisons).
+- Stratégie : choisir les réglages hors jeu (erreur de prévision, peu bruitée), puis confirmer par
+  le juge. Gros changements d'abord ; un essai final pourra réunir les quasi-gagnants.
+- Bogue connu du simulateur, non corrigé (juge gelé) : `empreintes.json` lu vide parfois.
