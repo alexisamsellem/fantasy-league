@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**8 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**10 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : le système en service, tel que les mails l'utilisent (avec les blessés).**
 
@@ -18,6 +18,8 @@
 | 6 | Free hit au plus grand écart | Essai 1 (effectif préparé), et seul le free hit change de date : la semaine où l'équipe idéale dépasse le plus la nôtre, au lieu de la plus grosse journée blanche | 2357 | +0,26 (−0,33 ; +0,88) | 4/6 | +0,26 (−0,33 ; +0,88) | +0,19 (−0,41 ; +0,83) | +0,48 (−0,09 ; +1,08) | rejeté | l'écart peut venir de la chance |
 | 7 | Options, free hit compté à sa vraie valeur | Comme l'essai 5, mais le gain d'un free hit est corrigé d'après les autres saisons : surestimé en journée double, sûr en journée blanche | 2368 | +0,56 (−0,36 ; +1,54) | 3/6 | +0,56 (−0,36 ; +1,54) | +0,49 (−0,48 ; +1,49) | +1,01 (+0,13 ; +1,93) | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
 | 8 | Options, un onze par semaine à venir | Comme l'essai 7, mais le programme choisit un onze et un capitaine différents pour chaque semaine future au lieu d'un seul : mieux pour les journées blanches, doubles et de joker | 2374 | +0,71 (−0,24 ; +1,67) | 4/6 | +0,71 (−0,24 ; +1,67) | +0,63 (−0,35 ; +1,63) | +0,81 (−0,17 ; +1,84) | rejeté | l'écart peut venir de la chance |
+| 9 | Réunion 1 : jokers par gain prévu et prévisions refaites | Les dates des jokers par gain prévu (essai 2) et les prévisions refaites (essai 4) gagnent des points à des endroits différents : réunies, elles s'additionnent. Corrigé d'avance : part d'écart réalisée mesurée sur les cinq autres saisons, wildcard sans valeur après J38 | 2380 | +0,87 (−0,31 ; +2,06) | 4/6 | +0,87 (−0,31 ; +2,06) | +0,80 (−0,35 ; +1,94) | +1,38 (+0,31 ; +2,46) | rejeté | l'écart peut venir de la chance |
+| 10 | Mélange plus linéaire, niveau durable, temps de jeu à cinq journées | Essai 4, plus : note durable du joueur (saison, saison passée, prix) croisée avec l'adversaire ; chance de 60 minutes jusqu'à J+4 en morceaux ; linéaire à moitié du mélange pour les joueurs chers | 2371 | +0,63 (−0,18 ; +1,42) | 4/6 | +0,63 (−0,18 ; +1,42) | +0,55 (−0,23 ; +1,33) | — | rejeté | l'écart peut venir de la chance |
 
 ## Détail par saison
 
@@ -31,3 +33,5 @@
 | 6 | 2366 | 2442 | 2413 | 2428 | 2239 | 2252 | 506 s |
 | 7 | 2323 | 2478 | 2399 | 2388 | 2350 | 2271 | 575 s |
 | 8 | 2298 | 2525 | 2448 | 2382 | 2343 | 2246 | 702 s |
+| 9 | 2340 | 2447 | 2376 | 2473 | 2298 | 2344 | 506 s |
+| 10 | 2377 | 2356 | 2326 | 2496 | 2346 | 2323 | 541 s |

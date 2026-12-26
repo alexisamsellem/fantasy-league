@@ -66,6 +66,10 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   gain prévu) fait +27 en normal (non prouvé) et +53 en caché (+0,64 à +2,22 par journée ; meilleur de sept, attendre +25 à +40).
   Greffe : `python3 recherche/greffe_jokers.py <essai> <sortie>`. À corriger avant réunion : `VRAI_ECART` = 0,7 a vu
   les points de la saison jouée ; le wildcard a une valeur après J38.
-- En cours : réunion n° 1 (essais 2 + 4 corrigés), prévisions vague 1, décisions vague 1.
 - À dire dans le rapport final : en calendrier normal, le système en service voit les doubles dès août, ce qui
   avantage la référence. La règle de garde reste celle de l'utilisateur (calendrier normal ET caché).
+- **Réunion 1 (essai 9)** : rejetée. +33 par saison en normal (+0,87 ; -0,31 à +2,06), +52 en caché (+1,38 ; +0,31 à +2,46),
+  4/6. Les gains des essais 2 et 4 ne s'additionnent pas. `VRAI_ECART` recalculé sans la saison jouée.
+- `python3 -m recherche.parties_neuves --essai X.py` : rejoue contre le service sur les parties 12 à 35. Réservé à la fin,
+  une seule version. Vérifié : redonne le journal sur les parties 0 à 11.
+- En cours (26/12, 13 h UTC) : prévisions vague 1, décisions vague 1, contribution défensive.
