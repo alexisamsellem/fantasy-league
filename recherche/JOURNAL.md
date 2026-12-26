@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**18 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**24 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : essai n° 12, Correction du modèle en service par le nouveau modèle**, 2375 points par saison, +0,75 (+0,08 ; +1,42) point par journée contre le système en service réel.
 
@@ -28,6 +28,12 @@
 | 16 | Plan avec transferts futurs, calcul rapide | Essai 14 sans dépasser le temps : le plan est d'abord résolu en fractions de joueur, puis en entiers sur les seuls joueurs qui comptent | 2377 | +0,06 (−0,60 ; +0,73) | 2/6 | +0,81 (−0,07 ; +1,66) | +0,73 (−0,15 ; +1,59) | +0,09 (−0,46 ; +0,63) | rejeté | gagne 2 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
 | 17 | Trois familles de modèles, réseaux en tête, sans le modèle en service | Neuf petits réseaux (moitié du mélange), arbres à signaux neufs, mélange de l'essai 10 ; meilleurs hors jeu sur les 21 préférés, les joueurs chers et le capitaine | 2392 | +0,45 (−0,08 ; +1,01) | 4/6 | +1,20 (+0,37 ; +2,00) | +1,12 (+0,35 ; +1,89) | — | rejeté | l'écart peut venir de la chance |
 | 18 | Réunion 2 : jokers par gain prévu sur le champion 12 | Les dates des jokers par gain prévu (essai 2, corrigé comme à la réunion 1) ajoutent des points aux prévisions du champion 12, qui ne changent pas | 2394 | +0,50 (−0,29 ; +1,33) | 4/6 | +1,25 (+0,31 ; +2,25) | +1,18 (+0,27 ; +2,13) | +0,01 (−0,71 ; +0,76) | rejeté | l'écart peut venir de la chance |
+| 19 | Forme corrigée de l'adversaire et cinq derniers matchs bruts | Essai 17, plus, pour les réseaux : production rapportée à la difficulté des matchs joués, régularité et cinq derniers matchs un par un | 2388 | +0,35 (−0,30 ; +1,01) | 3/6 | +1,10 (+0,25 ; +1,96) | +1,02 (+0,22 ; +1,84) | — | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 20 | Réunion des prévisions : service, essai 10, arbres à signaux, deux lots de réseaux | Toutes les familles de la vague réunies, poids 1, 3, 3 et 5 fixés avant de jouer : le mélange le plus large doit être le plus stable | 2381 | +0,15 (−0,42 ; +0,71) | 3/6 | +0,89 (+0,15 ; +1,64) | +0,82 (+0,09 ; +1,55) | — | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 21 | Plan qui voit les jokers prévus | Le plan de l'essai 16 connaît aussi les dates de jokers déjà prévues : effectif refait au wildcard, banc plein au banc renforcé, triple capitaine, semaine du free hit comptée zéro | 2397 | +0,57 (−0,12 ; +1,25) | 4/6 | +1,32 (+0,43 ; +2,19) | +1,24 (+0,33 ; +2,12) | +0,15 (−0,46 ; +0,74) | rejeté | l'écart peut venir de la chance |
+| 22 | Exemples pesés selon la chance d être acheté | Champion 12 ; ses modèles neufs apprennent surtout sur les joueurs bien notés (poids 0,15 à 1,5) | 2372 | −0,09 (−0,46 ; +0,30) | 3/6 | +0,66 (+0,00 ; +1,30) | +0,58 (−0,05 ; +1,20) | — | rejeté | fait moins de points que le champion ; gagne 3 saisons sur 6, il en faut 4 |
+| 23 | Achats de la foule plus lourds | Champion 12 ; achats, élan et possession en racine carrée et croisés avec le jour, le match et le temps de jeu | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 10.9) |
+| 24 | Achats de la foule plus lourds (n° 23 relancé) | Même fichier que le n° 23, coupé à 600 s par une machine chargée, aucun score vu | 2375 | +0,00 (−0,35 ; +0,37) | 4/6 | +0,75 (+0,11 ; +1,42) | +0,68 (+0,03 ; +1,32) | — | rejeté | l'écart peut venir de la chance |
 
 ## Détail par saison
 
@@ -51,3 +57,9 @@
 | 16 | 2382 | 2372 | 2366 | 2473 | 2355 | 2317 | 1192 s |
 | 17 | 2424 | 2377 | 2389 | 2480 | 2348 | 2333 | 523 s |
 | 18 | 2369 | 2466 | 2385 | 2477 | 2351 | 2317 | 1375 s |
+| 19 | 2431 | 2364 | 2376 | 2493 | 2354 | 2312 | 437 s |
+| 20 | 2420 | 2381 | 2378 | 2476 | 2311 | 2319 | 512 s |
+| 21 | 2392 | 2362 | 2386 | 2478 | 2412 | 2351 | 1097 s |
+| 22 | 2400 | 2422 | 2337 | 2461 | 2267 | 2344 | 707 s |
+| 23 | — | — | — | — | — | — | 600 s |
+| 24 | 2405 | 2399 | 2336 | 2439 | 2300 | 2373 | 819 s |

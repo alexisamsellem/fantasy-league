@@ -99,3 +99,10 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   n'ajoutent plus rien au champion dans le vrai cas : piste fermée sauf idée neuve.
 - Essai 15 (réseau + arbres à signaux neufs) : +0,45 (-0,006 ; +0,90) contre le champion, 4/6. Rejeté de justesse, la règle ne bouge
   pas. Essai 17, voisin : +0,45 (-0,08 ; +1,01). Essai 16, transferts futurs planifiés : +0,06, rien.
+- **Prévisions, vague 1 finie** (essais 4, 10, 12, 13, 15, 17, 19, 20, 22 à 24 ; `rapports/essais-previsions-1.md`). Neuf versions entre 2371
+  et 2392 : les prévisions plafonnent. Meilleur point de départ : essai 17 (réseaux), +1,20 contre le service ; sans xG ni blessés, hors jeu,
+  il garde +0,82 sur +1,22 (essai 12 : +0,62 sur +0,83). Les gains isolés (+15 à +20) sont trop petits pour le juge : viser des réunions.
+- **Entorse à corriger dans tout nouvel essai** : `A_PRIORI` (force des clubs) calculé sur les six saisons, celle jouée comprise. Sans effet
+  sur l'examen (saisons différentes), mais à recalculer sans la saison jouée. À dire dans le rapport final.
+- Essai 21 (plan qui voit les jokers prévus) : 2397, +0,57 (-0,12 ; +1,25) contre le champion, +0,15 en caché. Rejeté.
+- **Prévu, annoncé avant de jouer** : réunion 3 = prévisions de l'essai 17 (A_PRIORI corrigé) + meilleur plan de la vague décisions.
