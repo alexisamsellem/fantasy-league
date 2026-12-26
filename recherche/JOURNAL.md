@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**28 essais jugés, 2 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**30 essais jugés, 2 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : essai n° 28, Essai 25, remplacements comptés joueur par joueur**, 2416 points par saison, +1,82 (+0,86 ; +2,83) point par journée contre le système en service réel.
 
@@ -38,6 +38,8 @@
 | 26 | Statut de titulaire dans les réseaux | Base 17 sans fuite, plus vingt signaux de place dans l'équipe (statut quand il est disponible, concurrents valides du poste, retour de blessure daté, rythme) lus par les réseaux : mieux prévoir les minutes de cinq semaines | 2390 | +0,39 (−0,13 ; +0,93) | 4/6 | +1,14 (+0,34 ; +1,92) | +1,06 (+0,29 ; +1,83) | −0,04 (−0,58 ; +0,48) | rejeté | l'écart peut venir de la chance ; le gain disparaît quand les journées doubles sont cachées |
 | 27 | Contribution défensive sur la base 17 | Le barème de 2025-26 récompense les actions défensives, que la base 17 ignore exprès dans sa cible : les ajouter doit faire gagner 2025-26. Les cinq autres saisons ne bougent pas : l'essai ne peut pas passer la règle, il sert de mesure | 2385 | +0,27 (−0,40 ; +0,93) | 4/6 | +1,02 (+0,17 ; +1,84) | +0,94 (+0,12 ; +1,75) | +0,20 (−0,48 ; +0,90) | rejeté | l'écart peut venir de la chance |
 | 28 | Essai 25, remplacements comptés joueur par joueur | Un titulaire absent est remplacé par le banc et un capitaine absent par son vice : à points prévus égaux, un joueur incertain vaut un peu plus. Le plan ajoute chance d'absence × 2 points (4 pour le brassard), nombres fixés d'avance | 2416 | +1,07 (+0,24 ; +1,94) | 4/6 | +1,82 (+0,86 ; +2,83) | +1,75 (+0,77 ; +2,75) | +0,81 (+0,06 ; +1,55) | **gardé** | bat le champion sur toutes les règles |
+| 29 | Champion 28 + contribution défensive | En 2025-26 tous nos modèles sous-estiment les défenseurs de 0,5 point par match, car la règle est née cette année-là ; hors jeu la correction rend +1,8 par journée cette saison. Les cinq autres saisons, sans la règle, ne bougent pas : gain visible dans une seule saison, donc rejet attendu | 2422 | +0,17 (−0,18 ; +0,50) | 1/6 | +1,99 (+1,05 ; +2,98) | +1,91 (+0,96 ; +2,92) | +0,20 (−0,17 ; +0,56) | rejeté | gagne 1 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 30 | Réunion vague 2 : champion 28 + défense + statut de titulaire | Annoncée d'avance : la contribution défensive corrige 2025-26, les vingt signaux de titulaire lus par les réseaux baissent l'erreur dans les six saisons ; aucun réglage. Hors jeu, le gain des signaux sur les équipes n'est pas prouvé | 2423 | +0,18 (−0,23 ; +0,59) | 4/6 | +2,00 (+1,05 ; +2,98) | +1,93 (+0,96 ; +2,93) | +0,49 (+0,06 ; +0,93) | rejeté | l'écart peut venir de la chance |
 
 ## Détail par saison
 
@@ -71,3 +73,5 @@
 | 26 | 2408 | 2365 | 2408 | 2480 | 2347 | 2330 | 590 s |
 | 27 | 2408 | 2372 | 2367 | 2473 | 2320 | 2372 | 598 s |
 | 28 | 2429 | 2428 | 2349 | 2510 | 2490 | 2289 | 679 s |
+| 29 | 2429 | 2428 | 2349 | 2510 | 2490 | 2327 | 686 s |
+| 30 | 2456 | 2366 | 2370 | 2512 | 2479 | 2351 | 739 s |

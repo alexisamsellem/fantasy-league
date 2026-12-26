@@ -112,3 +112,9 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - **Champion : essai 28** (réunion 3 = prévisions 17 propres + plan 21, plus la valeur du remplacement d'un titulaire incertain). 2416 en normal,
   2387 en caché. Contre l'essai 12 : +1,07 (+0,24 ; +1,94), 4/6 ; caché +0,81 (+0,06 ; +1,55), 5/6. Prudence : la réunion 3 seule (essai 25)
   était rejetée ; la nouveauté seule vaut peu. 2025-26 perd 70 points sur l'essai 12 : la contribution défensive y manque.
+- **Prévisions, vague 2 finie** (essais 26, 27, 29, 30 ; `rapports/essais-previsions-2.md`) : rien de gardé. Plus d'essai de prévision sans donnée
+  nouvelle. Essai 30 (champion 28 + défense + titulaire) : +0,18 en normal (rejeté), +0,49 (+0,06 ; +0,93) en caché, 2405 contre 2387.
+  Contribution défensive : +38 à +45 en 2025-26, zéro ailleurs ; la règle ne peut pas l'accepter, à proposer à l'utilisateur.
+  Parties neuves : toujours une seule version, le champion final. L'essai 30 n'y a pas droit.
+- La mesure « équipe tenue » bruitait trop les prévisions (12 % au lieu de 5 %) : elle trompait. Précision réelle hors jeu : ±0,2.
+- En cours : décisions vague 2 ; préparation de l'examen (lanceur, épreuve sans xG, blessés, cotes) ; vague « regard neuf ».
