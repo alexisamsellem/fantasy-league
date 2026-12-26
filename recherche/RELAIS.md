@@ -24,7 +24,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 | A. Banc d'essai, journal, anti-fuite | Opus high | en cours | `recherche/juge.py`, `essai.py` |
 | B. Blessés datés, calendrier tel que connu | Opus medium | en cours | `rapports/donnees-datees.md` |
 | C. Cotes et Understat | Sonnet medium | en cours | `rapports/cotes-understat.md` |
-| D. Idées : article, professionnels du FPL | Opus low | en cours | `rapports/idees.md` |
+| D. Idées : article, professionnels du FPL | Opus low | fait | `rapports/idees.md` |
 | E. Reconstruction des saisons cachées | Opus medium | fait, vérifié | `rapports/saisons-cachees.md` |
 | F. Diagnostic : où se perdent les points | Opus medium | après A | |
 | G. Essais (50 au moins) | selon l'essai | après F | `recherche/JOURNAL.md` |
@@ -35,3 +35,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - Examen : charger les saisons par `recherche.saisons_cachees.charger(saison, examen=True)`.
   Absents dans les quatre : xG, xA, titularisations, xP, tireurs. Blessés datés : 2018-19 et
   2019-20 seulement. Un candidat qui en dépend doit marcher sans (à tester sur 2020-26).
+- Colonne `xP` des archives interdite : probablement relevée après les matchs (corrélation
+  0,5 à 0,7 avec le résultat du jour). Cotes de clôture interdites aussi.
+- Ne pas ouvrir les sources qui parlent des saisons cachées (O'Brien, Massive Data, AlpsCode).
+- Contribution défensive : n'existe qu'en 2025-26, à juger à part.
