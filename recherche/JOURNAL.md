@@ -2,9 +2,9 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**24 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**28 essais jugés, 2 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
-**Champion : essai n° 12, Correction du modèle en service par le nouveau modèle**, 2375 points par saison, +0,75 (+0,08 ; +1,42) point par journée contre le système en service réel.
+**Champion : essai n° 28, Essai 25, remplacements comptés joueur par joueur**, 2416 points par saison, +1,82 (+0,86 ; +2,83) point par journée contre le système en service réel.
 
 Écarts en points par journée, intervalle à 90 % entre parenthèses. « Calendrier caché » : le même match quand les journées doubles ne sont montrées qu'à leur annonce.
 
@@ -34,6 +34,10 @@
 | 22 | Exemples pesés selon la chance d être acheté | Champion 12 ; ses modèles neufs apprennent surtout sur les joueurs bien notés (poids 0,15 à 1,5) | 2372 | −0,09 (−0,46 ; +0,30) | 3/6 | +0,66 (+0,00 ; +1,30) | +0,58 (−0,05 ; +1,20) | — | rejeté | fait moins de points que le champion ; gagne 3 saisons sur 6, il en faut 4 |
 | 23 | Achats de la foule plus lourds | Champion 12 ; achats, élan et possession en racine carrée et croisés avec le jour, le match et le temps de jeu | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 10.9) |
 | 24 | Achats de la foule plus lourds (n° 23 relancé) | Même fichier que le n° 23, coupé à 600 s par une machine chargée, aucun score vu | 2375 | +0,00 (−0,35 ; +0,37) | 4/6 | +0,75 (+0,11 ; +1,42) | +0,68 (+0,03 ; +1,32) | — | rejeté | l'écart peut venir de la chance |
+| 25 | Réunion 3 : plan de l'essai 21 sur les prévisions de l'essai 17 | Annoncée d'avance : le plan (transferts futurs, jokers prévus) et les prévisions de l'essai 17, débarrassées de leur fuite A_PRIORI, gagnent des points à des endroits différents ; aucun réglage | 2400 | +0,66 (−0,18 ; +1,53) | 3/6 | +1,41 (+0,43 ; +2,42) | +1,34 (+0,38 ; +2,32) | +0,58 (−0,20 ; +1,35) | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 26 | Statut de titulaire dans les réseaux | Base 17 sans fuite, plus vingt signaux de place dans l'équipe (statut quand il est disponible, concurrents valides du poste, retour de blessure daté, rythme) lus par les réseaux : mieux prévoir les minutes de cinq semaines | 2390 | +0,39 (−0,13 ; +0,93) | 4/6 | +1,14 (+0,34 ; +1,92) | +1,06 (+0,29 ; +1,83) | −0,04 (−0,58 ; +0,48) | rejeté | l'écart peut venir de la chance ; le gain disparaît quand les journées doubles sont cachées |
+| 27 | Contribution défensive sur la base 17 | Le barème de 2025-26 récompense les actions défensives, que la base 17 ignore exprès dans sa cible : les ajouter doit faire gagner 2025-26. Les cinq autres saisons ne bougent pas : l'essai ne peut pas passer la règle, il sert de mesure | 2385 | +0,27 (−0,40 ; +0,93) | 4/6 | +1,02 (+0,17 ; +1,84) | +0,94 (+0,12 ; +1,75) | +0,20 (−0,48 ; +0,90) | rejeté | l'écart peut venir de la chance |
+| 28 | Essai 25, remplacements comptés joueur par joueur | Un titulaire absent est remplacé par le banc et un capitaine absent par son vice : à points prévus égaux, un joueur incertain vaut un peu plus. Le plan ajoute chance d'absence × 2 points (4 pour le brassard), nombres fixés d'avance | 2416 | +1,07 (+0,24 ; +1,94) | 4/6 | +1,82 (+0,86 ; +2,83) | +1,75 (+0,77 ; +2,75) | +0,81 (+0,06 ; +1,55) | **gardé** | bat le champion sur toutes les règles |
 
 ## Détail par saison
 
@@ -63,3 +67,7 @@
 | 22 | 2400 | 2422 | 2337 | 2461 | 2267 | 2344 | 707 s |
 | 23 | — | — | — | — | — | — | 600 s |
 | 24 | 2405 | 2399 | 2336 | 2439 | 2300 | 2373 | 819 s |
+| 25 | 2416 | 2380 | 2370 | 2466 | 2482 | 2288 | 737 s |
+| 26 | 2408 | 2365 | 2408 | 2480 | 2347 | 2330 | 590 s |
+| 27 | 2408 | 2372 | 2367 | 2473 | 2320 | 2372 | 598 s |
+| 28 | 2429 | 2428 | 2349 | 2510 | 2490 | 2289 | 679 s |

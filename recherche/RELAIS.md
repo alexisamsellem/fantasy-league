@@ -109,3 +109,6 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - **Décisions, vague 1 finie** (essais 14, 16, 21 ; `rapports/essais-decisions-1.md`) : rien de gardé. Quasi-gagnant : essai 21, +26 par saison
   (+3 ; +49) sur 24 parties du labo et du juge réunies, +17 en caché (-5 ; +38), mais 2024-25 pèse lourd (+8 sans elle).
   Greffe : `python3 recherche/greffe_plan.py SOURCE SORTIE`. Écartés par mesure : horizon 7 ou 8, valeur du transfert gardé, banc, foule, prudence.
+- **Champion : essai 28** (réunion 3 = prévisions 17 propres + plan 21, plus la valeur du remplacement d'un titulaire incertain). 2416 en normal,
+  2384 en caché. Contre l'essai 12 : +1,07 (+0,24 ; +1,94), 4/6 ; caché +0,81 (+0,06 ; +1,55), 5/6. Prudence : la réunion 3 seule (essai 25)
+  était rejetée ; la nouveauté seule vaut peu. 2025-26 perd 70 points sur l'essai 12 : la contribution défensive y manque.
