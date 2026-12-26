@@ -22,7 +22,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 | Tâche | Worker | État | Résultat |
 |---|---|---|---|
 | A. Banc d'essai, journal, anti-fuite | Opus high | en cours | `recherche/juge.py`, `essai.py` |
-| B. Blessés datés, calendrier tel que connu | Opus medium | fait ; ajout avance 16 h en cours | `rapports/donnees-datees.md` |
+| B. Blessés datés, calendrier tel que connu | Opus medium | fait, vérifié | `rapports/donnees-datees.md` |
 | C. Cotes et Understat | Sonnet medium | fait, vérifié | `rapports/cotes-understat.md` |
 | D. Idées : article, professionnels du FPL | Opus low | fait | `rapports/idees.md` |
 | E. Reconstruction des saisons cachées | Opus medium | fait, vérifié | `rapports/saisons-cachees.md` |
@@ -45,3 +45,5 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - Cotes : connues 16 h avant pour 38 à 65 % des matchs (72 à 91 % à 0 h). E0 existe pour les saisons cachées.
 - **Understat écarté des essais** : site hors service le 26/12/2026 (donc inutilisable dans les
   mails), absent de trois saisons cachées, trou en 2024-25. L'API FPL donne xG et xA depuis 2022-23.
+- Vu 16 h avant : annoncé 0 % → 99,4 % ne jouent pas ; 25 % → 92 % ; 50 % → 73 % ; 75 % → 54 %.
+  Mail plus tardif : 6 points par saison au plus pour les blessures (estimation grossière).
