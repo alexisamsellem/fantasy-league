@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**15 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**18 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : essai n° 12, Correction du modèle en service par le nouveau modèle**, 2375 points par saison, +0,75 (+0,08 ; +1,42) point par journée contre le système en service réel.
 
@@ -25,6 +25,9 @@
 | 13 | Mélange large : réseau de neurones et arbres à signaux neufs | Deux familles de plus dans le mélange : un petit réseau, trois arbres qui lisent aussi coups de pied arrêtés, prévision officielle, retours de blessure, points laissés par l'adversaire et rotation | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 13.7) |
 | 14 | Plan avec transferts futurs | Le calcul prévoit aussi les transferts, le onze et le capitaine de chacune des quatre semaines suivantes (en fractions de joueur, donc vite), au lieu d'un effectif figé avec un seul onze | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 8.3) |
 | 15 | Mélange large, version rapide | Essai 13 coupé à 600 s ; mêmes modèles, arbres appris sur 30 % des lignes : réseau de neurones et arbres à signaux neufs en plus | 2392 | +0,45 (−0,01 ; +0,90) | 4/6 | +1,20 (+0,50 ; +1,89) | +1,12 (+0,47 ; +1,76) | — | rejeté | l'écart peut venir de la chance |
+| 16 | Plan avec transferts futurs, calcul rapide | Essai 14 sans dépasser le temps : le plan est d'abord résolu en fractions de joueur, puis en entiers sur les seuls joueurs qui comptent | 2377 | +0,06 (−0,60 ; +0,73) | 2/6 | +0,81 (−0,07 ; +1,66) | +0,73 (−0,15 ; +1,59) | +0,09 (−0,46 ; +0,63) | rejeté | gagne 2 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 17 | Trois familles de modèles, réseaux en tête, sans le modèle en service | Neuf petits réseaux (moitié du mélange), arbres à signaux neufs, mélange de l'essai 10 ; meilleurs hors jeu sur les 21 préférés, les joueurs chers et le capitaine | 2392 | +0,45 (−0,08 ; +1,01) | 4/6 | +1,20 (+0,37 ; +2,00) | +1,12 (+0,35 ; +1,89) | — | rejeté | l'écart peut venir de la chance |
+| 18 | Réunion 2 : jokers par gain prévu sur le champion 12 | Les dates des jokers par gain prévu (essai 2, corrigé comme à la réunion 1) ajoutent des points aux prévisions du champion 12, qui ne changent pas | 2394 | +0,50 (−0,29 ; +1,33) | 4/6 | +1,25 (+0,31 ; +2,25) | +1,18 (+0,27 ; +2,13) | +0,01 (−0,71 ; +0,76) | rejeté | l'écart peut venir de la chance |
 
 ## Détail par saison
 
@@ -45,3 +48,6 @@
 | 13 | — | — | — | — | — | — | 600 s |
 | 14 | — | — | — | — | — | — | 600 s |
 | 15 | 2411 | 2437 | 2375 | 2471 | 2311 | 2348 | 451 s |
+| 16 | 2382 | 2372 | 2366 | 2473 | 2355 | 2317 | 1192 s |
+| 17 | 2424 | 2377 | 2389 | 2480 | 2348 | 2333 | 523 s |
+| 18 | 2369 | 2466 | 2385 | 2477 | 2351 | 2317 | 1375 s |

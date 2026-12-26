@@ -95,3 +95,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   en moins sur cinq journées (environ +25, estimé), mais conditions interdisant robots et dérivés.
   **Règle : ne pas utiliser Solio dans un essai ni dans les mails sans accord écrit.** À poser dans le topo final (Solio, 59 $).
   `recherche/collecte_sources.py` n'est pas versé (il lit Solio) ; il disparaîtra avec le conteneur, le rapport suffit.
+- **Réunion 2 (essai 18)** : jokers par gain prévu sur le champion 12 : +0,50 (-0,29 ; +1,33) en normal, +0,01 en caché. Rejetée. Les jokers
+  n'ajoutent plus rien au champion dans le vrai cas : piste fermée sauf idée neuve.
+- Essai 15 (réseau + arbres à signaux neufs) : +0,45 (-0,006 ; +0,90) contre le champion, 4/6. Rejeté de justesse, la règle ne bouge
+  pas. Essai 17, voisin : +0,45 (-0,08 ; +1,01). Essai 16, transferts futurs planifiés : +0,06, rien.

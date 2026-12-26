@@ -104,3 +104,58 @@ Test : `python3 -m unittest recherche.tests.test_parties_neuves` (4 tests, 50 se
     python3 recherche/greffe_jokers.py recherche/essais/004-previsions-refaites-clubs-par-les-cotes-cible-sans.py sortie.py
 
 puis les deux corrections ci-dessus. Le résultat exact est archivé dans `recherche/essais/009-…`.
+
+# Réunion 2 : les mêmes jokers sur le champion 12
+
+Écrit le 26/12/2026. Essai n° 18, contre l'essai 12, champion au moment du jugement et toujours après.
+
+## En bref
+
+- **Rejeté : l'écart peut venir de la chance.** Contre le champion, +19 points par saison en calendrier normal
+  (+0,50 par journée, de −0,29 à +1,33), 4 saisons sur 6.
+- **En calendrier caché, les jokers n'ajoutent rien au champion** : +1 point par saison
+  (+0,01 par journée, de −0,71 à +0,76), 3 saisons sur 6.
+- Contre le service réel, le gain dépasse la chance dans les deux calendriers, mais celui du champion 12 aussi.
+- Anti-fuite passé, un seul jugement, pas de coupure.
+
+## Résultat, points par saison
+
+| Calendrier normal | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 | Moyenne |
+|---|---|---|---|---|---|---|---|
+| Service réel | 2353 | 2409 | 2409 | 2379 | 2241 | 2291 | 2347 |
+| Champion (essai 12) | 2382 | 2395 | 2384 | 2453 | 2277 | 2359 | 2375 |
+| **Réunion 2** | 2369 | 2466 | 2385 | 2477 | 2351 | 2317 | **2394** |
+| Contre le champion, par journée | −0,35 | +1,86 | +0,02 | +0,64 | +1,94 | −1,11 | **+0,50** |
+
+| Calendrier caché | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 | Moyenne |
+|---|---|---|---|---|---|---|---|
+| Service réel | 2224 | 2389 | 2288 | 2373 | 2325 | 2241 | 2307 |
+| Champion (essai 12) | 2305 | 2375 | 2283 | 2436 | 2403 | 2335 | 2356 |
+| **Réunion 2** | 2362 | 2287 | 2332 | 2434 | 2415 | 2310 | **2357** |
+| Contre le champion, par journée | +1,50 | −2,32 | +1,33 | −0,04 | +0,31 | −0,67 | **+0,01** |
+
+| Réunion 2, par journée | Normal | Caché |
+|---|---|---|
+| Contre le champion | +0,50 (−0,29 ; +1,33), 4/6 | +0,01 (−0,71 ; +0,76), 3/6 |
+| Contre le service réel | +1,25 (+0,31 ; +2,25), 5/6 | +1,32 (+0,50 ; +2,18), 5/6 |
+| Contre la réunion 1 | +0,38 (−0,32 ; +1,09), 5/6 | −0,06 (−0,76 ; +0,64), 2/6 |
+
+En caché, l'essai 2, la réunion 1, le champion 12 et la réunion 2 finissent tous entre 2356 et 2360. Le calendrier
+caché est celui des vrais mails : c'est lui qui compte pour décider de poursuivre les jokers.
+
+## Ce qui a été fait
+
+- Greffe automatique sur l'essai 12, puis les deux corrections de la réunion 1, avec les mêmes valeurs. Comparée ligne
+  à ligne, la partie jokers est celle de la réunion 1.
+- **Un ajout que la greffe ne faisait pas** : le champion contient deux modèles, et la greffe ne bloquait la variable
+  « horizon » à la cinquième semaine que dans le premier. Je l'ai bloquée aussi dans le second. Sans cela, ce modèle
+  aurait prévu loin hors de ce qu'il a appris.
+- **Calculs allégés, décisions identiques** : données d'entraînement rangées une fois au lieu de trois, moyennes par
+  club au lieu de par joueur. Prévisions et décisions sont identiques sur 2024-25 caché et 2022-23 normal, trois parties
+  chacun. Le gain est petit : 5 à 8 % du temps d'entraînement.
+- **Durée** : 480 s à l'essai de chronométrage (sans regarder de score), 507 s et 515 s au jugement, pour une limite
+  de 600 s et une machine chargée (8 à 10). La marge est mince. Presque tout part dans l'entraînement des modèles.
+
+Limite : `VRAI_ECART` a été mesuré sur les parties de l'ancien champion, pas de l'essai 12. Gardé tel quel, comme demandé.
+
+Je n'ai pas lancé `parties_neuves` en variations 12 à 35.
