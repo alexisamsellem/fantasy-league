@@ -106,3 +106,6 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   sur l'examen (saisons différentes), mais à recalculer sans la saison jouée. À dire dans le rapport final.
 - Essai 21 (plan qui voit les jokers prévus) : 2397, +0,57 (-0,12 ; +1,25) contre le champion, +0,15 en caché. Rejeté.
 - **Prévu, annoncé avant de jouer** : réunion 3 = prévisions de l'essai 17 (A_PRIORI corrigé) + meilleur plan de la vague décisions.
+- **Décisions, vague 1 finie** (essais 14, 16, 21 ; `rapports/essais-decisions-1.md`) : rien de gardé. Quasi-gagnant : essai 21, +26 par saison
+  (+3 ; +49) sur 24 parties du labo et du juge réunies, +17 en caché (-5 ; +38), mais 2024-25 pèse lourd (+8 sans elle).
+  Greffe : `python3 recherche/greffe_plan.py SOURCE SORTIE`. Écartés par mesure : horizon 7 ou 8, valeur du transfert gardé, banc, foule, prudence.
