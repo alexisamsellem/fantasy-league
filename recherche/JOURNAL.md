@@ -2,9 +2,9 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**11 essais jugés, 0 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**14 essais jugés, 1 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
-**Champion : le système en service, tel que les mails l'utilisent (avec les blessés).**
+**Champion : essai n° 12, Correction du modèle en service par le nouveau modèle**, 2375 points par saison, +0,75 (+0,08 ; +1,42) point par journée contre le système en service réel.
 
 Écarts en points par journée, intervalle à 90 % entre parenthèses. « Calendrier caché » : le même match quand les journées doubles ne sont montrées qu'à leur annonce.
 
@@ -21,6 +21,9 @@
 | 9 | Réunion 1 : jokers par gain prévu et prévisions refaites | Les dates des jokers par gain prévu (essai 2) et les prévisions refaites (essai 4) gagnent des points à des endroits différents : réunies, elles s'additionnent. Corrigé d'avance : part d'écart réalisée mesurée sur les cinq autres saisons, wildcard sans valeur après J38 | 2380 | +0,87 (−0,31 ; +2,06) | 4/6 | +0,87 (−0,31 ; +2,06) | +0,80 (−0,35 ; +1,94) | +1,38 (+0,31 ; +2,46) | rejeté | l'écart peut venir de la chance |
 | 10 | Mélange plus linéaire, niveau durable, temps de jeu à cinq journées | Essai 4, plus : note durable du joueur (saison, saison passée, prix) croisée avec l'adversaire ; chance de 60 minutes jusqu'à J+4 en morceaux ; linéaire à moitié du mélange pour les joueurs chers | 2371 | +0,63 (−0,18 ; +1,42) | 4/6 | +0,63 (−0,18 ; +1,42) | +0,55 (−0,23 ; +1,33) | — | rejeté | l'écart peut venir de la chance |
 | 11 | Contribution défensive | Depuis 2025-26, 2 points au-dessus d'un seuil d'actions défensives : le modèle n'en voit que 15 à 20 %. On les retire de la forme récente et on ajoute la valeur attendue de chaque joueur. Les cinq autres saisons ne doivent pas bouger | 2352 | +0,15 (−0,15 ; +0,42) | 1/6 | +0,15 (−0,15 ; +0,42) | +0,07 (−0,34 ; +0,49) | +0,31 (+0,01 ; +0,62) | rejeté | gagne 1 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 12 | Correction du modèle en service par le nouveau modèle | Un tiers du modèle en service, deux tiers des prévisions de l essai 10 : erreurs différentes, écart moins bruité | 2375 | +0,75 (+0,08 ; +1,42) | 4/6 | +0,75 (+0,08 ; +1,42) | +0,67 (+0,02 ; +1,33) | +1,31 (+0,66 ; +1,94) | **gardé** | bat le champion sur toutes les règles |
+| 13 | Mélange large : réseau de neurones et arbres à signaux neufs | Deux familles de plus dans le mélange : un petit réseau, trois arbres qui lisent aussi coups de pied arrêtés, prévision officielle, retours de blessure, points laissés par l'adversaire et rotation | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 13.7) |
+| 14 | Plan avec transferts futurs | Le calcul prévoit aussi les transferts, le onze et le capitaine de chacune des quatre semaines suivantes (en fractions de joueur, donc vite), au lieu d'un effectif figé avec un seul onze | — | — | — | — | — | — | trop long | coupé à 600 s (charge de la machine : 8.3) |
 
 ## Détail par saison
 
@@ -37,3 +40,6 @@
 | 9 | 2340 | 2447 | 2376 | 2473 | 2298 | 2344 | 506 s |
 | 10 | 2377 | 2356 | 2326 | 2496 | 2346 | 2323 | 541 s |
 | 11 | 2353 | 2409 | 2409 | 2379 | 2241 | 2324 | 483 s |
+| 12 | 2382 | 2395 | 2384 | 2453 | 2277 | 2359 | 1238 s |
+| 13 | — | — | — | — | — | — | 600 s |
+| 14 | — | — | — | — | — | — | 600 s |

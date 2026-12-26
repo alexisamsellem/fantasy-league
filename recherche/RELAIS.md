@@ -80,3 +80,13 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - **Demande de l'utilisateur (26/12)** : pourquoi 2600 hors d'atteinte, penser comme les experts. En cours : contre-expertise du
   plafond (`rapports/contre-expertise.md`), nouvelles sources (`rapports/nouvelles-sources.md` : très bons managers,
   compositions probables, cotes par joueur, prévisions publiques). Source payante ou nouvelle = accord de l'utilisateur.
+- **Premier champion : essai 12** (1/3 modèle en service + 2/3 prévisions de l'essai 10). 2375 en normal, +0,75 (+0,08 ; +1,42) ;
+  caché +1,31 (+0,66 ; +1,94), environ +50 par saison ; 4/6. Meilleur de plusieurs essais proches : à confirmer sur parties neuves.
+  Parties jouées en 477 s, vérifications en plus (20 min en tout) : le dire dans le rapport final.
+- Essais 13 et 14 coupés à 600 s, machine chargée (limite en temps d'horloge). À alléger ou relancer machine calme.
+- **Contre-expertise (`rapports/contre-expertise.md`)** : 2600 de moyenne reste hors d'atteinte, mais le diagnostic se trompait de
+  plafond. Niveau futur des joueurs : +198 (pas +35) ; avec les minutes de cinq semaines : 2694. Crédible 2420 en caché,
+  optimiste 2490 (estimés). Bons managers choisis sur 5 saisons, notés sur la 6e : 2439, soit +132 sur nos 2307.
+  « 1 % = 30 points » : ne plus s'en servir pour trier des modèles. Suite : jokers (essai 2) sur le champion, compositions de
+  spécialistes, niveau durable en correction après le modèle, mélange réglé sur les points, équipes des bons managers.
+- L'utilisateur veut UN topo à la fin. Ne l'interrompre que pour une décision (source payante, nouvelle source).

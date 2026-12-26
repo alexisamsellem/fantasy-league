@@ -9,6 +9,7 @@ Une seule obligation, la classe `Politique(variation=v)` avec `commencer(saison)
   2. PRÉVISIONS    vue -> points attendus par joueur et par journée
   3. DÉCISIONS     points attendus -> transferts, onze, capitaine, banc, joker"""
 
+import lightgbm as lgb
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_array
@@ -18,7 +19,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from recherche import dates, guichet
+from recherche import dates, guichet, marche
 from simulateur import regles
 from simulateur.partie import Decision
 
@@ -26,9 +27,8 @@ from simulateur.partie import Decision
 
 HORIZON = 5                         # journées regardées à chaque décision
 BLESSES = True                      # la règle des mails : prévision × présence annoncée
-# La saison jouée en est toujours retirée. 2025-26 est permise, mais absente du service.
-SAISONS_ENTRAINEMENT = ("2020-21", "2021-22", "2022-23", "2023-24", "2024-25")
-MATCHS_PRIOR = 15.0                 # poids de la saison passée dans la force d'un club
+# La saison jouée en est toujours retirée.
+SAISONS_ENTRAINEMENT = ("2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26")
 MEMOIRES = (0.55, 0.80, 0.94)       # oubli rapide, moyen, lent
 
 ACTUALISATION = 0.85                # valeur d'une journée plus lointaine
@@ -39,13 +39,420 @@ MAX_TRANSFERTS = regles.MAX_TRANSFERTS + 2
 
 # ============================================================= 2. PRÉVISIONS ====
 
-BASES = ("minutes", "points", "titulaire", "menace", "creation", "bps", "bonus", "xg", "xa")
-NOMS = (["poste", "prix", "hausse", "journee", "horizon", "domicile", "force_att",
+BASES = ("minutes", "points", "titulaire", "menace", "creation", "bps", "bonus", "xg", "xa",
+         "buts", "passes", "arrets", "jaunes")
+# Force d'un club en août (attaque, défense) selon : buts marqués et encaissés la saison
+# d'avant (log), promu, prix de l'effectif (log), constante. Stable d'une saison à l'autre.
+A_PRIORI = np.array([[0.23, -0.05], [0.0, 0.27], [-0.16, 0.11], [1.25, -0.80], [0.03, 0.01]])
+# Poids d'une cote et d'un xG face à un score, demi-vie en journées, poids de l'a priori.
+POIDS_COTE, POIDS_XG, DEMI_VIE, PRIOR_CLUB = 12.0, 1.5, 12.0, 20.0
+
+
+# --- les clubs ---
+
+def journees_xg(vue):
+    """Journées où les xG existent vraiment : ceux de 2022-23 J1 à J16 valent zéro partout."""
+    return {g for g, j in vue.passe.items()
+            if any(l["a_xg"] for l in j.values()) and sum(l["xg"] for l in j.values()) > 0}
+
+
+def description_clubs(vue):
+    """(clubs, X) : ce qu'on sait d'un club avant qu'il joue."""
+    clubs, prec = sorted(vue.clubs), vue.clubs_precedents
+    moyenne = np.mean([b[0] / b[2] for b in prec.values()]) if prec else 1.4
+    prix = {c: [] for c in clubs}
+    for i in vue.joueurs:
+        prix[vue.club[i]].append(vue.prix[i])
+    somme = np.array([sum(sorted(prix[c])[-14:]) if len(prix[c]) >= 14 else np.nan for c in clubs])
+    ecart = np.log(somme / np.nanmean(somme))
+    X = []
+    for c, p in zip(clubs, ecart):
+        b = prec.get(c)
+        att, dfn = (np.log(b[0] / b[2] / moyenne), np.log(b[1] / b[2] / moyenne)) if b else (0, 0)
+        if np.isnan(p):                                 # club au repos à la 1re journée
+            p = 0.2 * (att - dfn) if b else -0.13
+        X.append([att, dfn, float(not b), p, 1.0])
+    return clubs, np.array(X)
+
+
+def observations(vue, avec_xg):
+    """[(attaque, défense, domicile, buts, poids, âge)] : score, xG et cote d'alors, mêlés."""
+    par_gw = {}
+    for m in vue.resultats:
+        par_gw.setdefault(m.gw, []).append(m)
+    R = []
+    for g, ms in par_gw.items():
+        cotes = marche.buts_attendus(vue.saison, g)
+        nb, xg = {}, {}
+        for m in ms:
+            for c in (m.domicile, m.exterieur):
+                nb[c] = nb.get(c, 0) + 1
+        if g in avec_xg:
+            for l in vue.passe[g].values():
+                xg[l["club"]] = xg.get(l["club"], 0) + l["xg"]
+        for m in ms:
+            q = cotes.get((m.domicile, m.exterieur))
+            for a, d, dom, y, k in ((m.domicile, m.exterieur, 1, m.buts_dom, 0),
+                                    (m.exterieur, m.domicile, 0, m.buts_ext, 1)):
+                w = 1.0
+                if nb[a] == 1 and a in xg:
+                    y, w = (y + POIDS_XG * xg[a]) / (1 + POIDS_XG), 1 + POIDS_XG
+                if q:
+                    y, w = (y * w + POIDS_COTE * q[k]) / (w + POIDS_COTE), w + POIDS_COTE
+                R.append((a, d, dom, y, w, vue.gw - g))
+    return R
+
+
+def ajuster_clubs(clubs, R, a_priori, precision=PRIOR_CLUB, demi=DEMI_VIE):
+    """Loi de Poisson : log(buts) = base + domicile + attaque + défense, ramenée vers l'a priori."""
+    n, pos = len(clubs), {c: k for k, c in enumerate(clubs)}
+    m0 = np.concatenate([a_priori[:, 0], a_priori[:, 1], [np.log(1.32), 0.2]])
+    P = np.concatenate([np.full(2 * n, precision), [30.0, 60.0]])
+    if not R:
+        return m0
+    A, y, w = np.zeros((len(R), 2 * n + 2)), np.empty(len(R)), np.empty(len(R))
+    for r, (a, d, dom, but, poids, age) in enumerate(R):
+        A[r, pos[a]] = A[r, n + pos[d]] = A[r, -2] = 1
+        A[r, -1], y[r], w[r] = dom, but, poids * 0.5 ** (age / demi)
+    b = m0.copy()
+    for _ in range(8):
+        l = np.exp(A @ b)
+        b += np.linalg.solve((A * (w * l)[:, None]).T @ A + np.diag(P), A.T @ (w * (y - l)) - P * (b - m0))
+    return b
+
+
+def buts_prevus(vue, avec_xg):
+    """f(domicile, extérieur, journée) -> (buts dom, buts ext)."""
+    clubs, X = description_clubs(vue)
+    b = ajuster_clubs(clubs, observations(vue, avec_xg), X @ A_PRIORI)
+    n, pos = len(clubs), {c: k for k, c in enumerate(clubs)}
+    cotes = marche.buts_attendus(vue.saison, vue.gw)
+
+    def f(d, e, g):
+        if g == vue.gw and (d, e) in cotes:
+            return cotes[d, e]
+        return (np.exp(b[-2] + b[-1] + b[pos[d]] + b[n + pos[e]]),
+                np.exp(b[-2] + b[pos[e]] + b[n + pos[d]]))
+    force = {c: (b[k], b[n + k]) for c, k in pos.items()}
+    return f, force
+
+
+# --- les joueurs ---
+
+def rang(valeurs, groupes):
+    r = np.zeros(len(valeurs))
+    for g in np.unique(groupes):
+        k = np.flatnonzero(groupes == g)
+        r[k[np.argsort(-valeurs[k], kind="stable")]] = np.arange(len(k))
+    return r
+
+
+def _div(a, b, d=np.nan):
+    return np.divide(a, b, out=np.full(np.shape(a), d, float), where=np.asarray(b) > 0)
+
+
+def variables(vue, gws, sans_releve=False):
+    """([(joueur, journée)], X, noms). `sans_releve` : comme si l'état des joueurs manquait."""
+    ids = vue.joueurs
+    n, pos = len(ids), {i: k for k, i in enumerate(ids)}
+    passees = sorted(vue.passe)
+    T = len(passees)
+    avec_xg = journees_xg(vue)
+    M = np.full((T, n, len(BASES)), np.nan)
+    N = np.zeros((T, n))
+    vente = np.full((T, n), np.nan)
+    prix_passe = np.full((T, n), np.nan)
+    defense = np.full((T, n), np.nan)
+    club_passe = np.full((T, n), -1)
+    ix = BASES.index
+    for t, g in enumerate(passees):
+        for i, l in vue.passe[g].items():
+            k = pos[i]
+            M[t, k] = [l[b] for b in BASES]
+            N[t, k] = l["matchs"]
+            if g not in avec_xg:
+                M[t, k, ix("xg")] = M[t, k, ix("xa")] = np.nan
+                M[t, k, ix("titulaire")] = min(l["matchs"], l["minutes"] // 60)
+            vente[t, k], prix_passe[t, k] = l["selection"], l["prix"]
+            club_passe[t, k] = l["club"]
+    c = {}
+    prix = np.array([vue.prix[i] for i in ids], float)
+    poste = np.array([vue.poste[i] for i in ids])
+    club = np.array([vue.club[i] for i in ids])
+    groupe = club * 10 + poste
+    c["poste"], c["prix"], c["journee"] = poste.astype(float), prix, np.full(n, float(vue.gw))
+    premier = np.where(np.isnan(prix_passe), np.inf, 1)
+    if T:
+        debut = np.argmin(premier, 0)
+        p0 = prix_passe[debut, np.arange(n)]
+        c["hausse"] = np.where(np.isnan(p0), 0.0, prix - p0)
+        p3 = prix_passe[max(0, T - 3)]
+        c["hausse_recente"] = prix - p3
+    else:
+        c["hausse"], c["hausse_recente"] = np.zeros(n), np.zeros(n)
+    c["rang_prix"] = rang(prix, groupe)
+
+    # --- matchs de la saison ---
+    c["matchs_vus"] = N.sum(0)
+    age = np.arange(T - 1, -1, -1)[:, None]
+    minutes = np.nan_to_num(M[:, :, 0])
+    titu = np.nan_to_num(M[:, :, ix("titulaire")])
+    for m in MEMOIRES:
+        w = m ** age if T else np.zeros((0, 1))
+        den = (w * N).sum(0)
+        for b in ("minutes", "points", "titulaire"):
+            c[f"{b}_{m}"] = _div((w * np.nan_to_num(M[:, :, ix(b)])).sum(0), den)
+        c[f"entre_{m}"] = _div((w * ((minutes > 0) & (titu == 0))).sum(0), den)
+    for m, nom in ((0.94, "90"), (0.80, "90r")):
+        w = m ** age if T else np.zeros((0, 1))
+        for b in BASES:
+            if b in ("minutes", "titulaire") or (nom == "90r" and b in ("arrets", "jaunes", "buts", "passes")):
+                continue
+            v = M[:, :, ix(b)]
+            connu = ~np.isnan(v)
+            mn = (w * minutes * connu).sum(0)
+            c[b + nom] = np.where(connu.any(0), 90 * (w * np.nan_to_num(v)).sum(0) / (mn + 90), np.nan)
+    # Les derniers matchs de SON club, un par un : les journées blanches ne comptent pas.
+    dernier = np.full((4, n), np.nan)
+    serie, absence = np.zeros(n), np.zeros(n)
+    en_serie, absent = np.ones(n, bool), np.ones(n, bool)
+    rangs = np.zeros(n, int)
+    for t in range(T - 1, -1, -1):
+        a = N[t] > 0
+        k = np.flatnonzero(a & (rangs < 4))
+        dernier[rangs[k], k] = minutes[t, k] / N[t, k]
+        rangs[a] += 1
+        en_serie &= ~a | (titu[t] >= N[t])
+        serie += a & en_serie
+        absent &= ~a | (minutes[t] == 0)
+        absence += a & absent
+    for r in range(4):
+        c[f"minutes_{r + 1}"] = dernier[r]
+    c["serie"], c["absence"] = serie, absence
+    w = 0.9 ** age if T else np.zeros((0, 1))
+    c["minutes_titulaire"] = _div((w * minutes * (titu > 0)).sum(0) + 80, (w * titu).sum(0) + 1)
+    c["change_club"] = ((club_passe >= 0) & (club_passe != club)).any(0).astype(float) if T else np.zeros(n)
+
+    # --- sa part dans le jeu du club ---
+    w = 0.94 ** age if T else np.zeros((0, 1))
+    for b in ("menace", "creation", "xg"):
+        v = (w * np.nan_to_num(M[:, :, ix(b)])).sum(0)
+        tot = {k: v[club == k].sum() for k in np.unique(club)}
+        c[f"part_{b}"] = _div(v, np.array([tot[k] for k in club]))
+
+    # --- saison précédente ---
+    prec = [vue.saison_precedente.get(i) for i in ids]
+    c["prec_minutes"] = np.array([p["minutes"] if p else np.nan for p in prec])
+    for cle in ("points", "xg", "xa", "bonus"):
+        c[f"prec_{cle}90"] = np.array([90 * p[cle] / (p["minutes"] + 90) if p else np.nan for p in prec])
+
+    # --- la foule ---
+    sel = np.array([vue.selection[i] for i in ids], float)
+    managers = sel.sum() / 15 or 1.0
+    achats = np.array([vue.achats.get(i, 0) for i in ids], float)
+    ventes = np.array([vue.ventes.get(i, 0) for i in ids], float)
+    total = achats.sum()
+    rien = np.full(n, np.nan)
+    c["part"] = sel / managers
+    c["part_achats"] = achats / total if total else rien
+    c["elan"] = (achats - ventes) / total if total else rien
+    c["ventes_relatives"] = ventes / (sel + ventes + managers * 1e-3) if total else rien
+    c["achats_relatifs"] = achats / (sel + managers * 1e-3) if total else rien
+    c["rang_part"] = rang(sel, groupe)
+    for r in (1, 3):
+        if T >= r:
+            a = vente[-r]
+            c[f"part_gagnee_{r}"] = sel / managers - a / (np.nansum(a) / 15)
+        else:
+            c[f"part_gagnee_{r}"] = rien
+
+    # --- blessures annoncées, et la concurrence ---
+    etat = dates.etat_joueurs(vue.saison, vue.gw) if vue.saison in dates.SAISONS and not sans_releve else None
+    if etat:
+        pres = dates.presence(vue.saison, vue.gw, gws)
+        P = np.array([pres[i] for i in ids], float)
+        fiche = [etat["joueurs"].get(i) or {} for i in ids]
+        c["doute"] = np.array([float((f.get("status") or "a") != "a") for f in fiche])
+        c["penalty"] = np.array([float(f["penalties_order"]) if f.get("penalties_order") else 9.0 for f in fiche])
+    else:
+        P = np.full((n, len(gws)), np.nan)
+        c["doute"] = c["penalty"] = rien
+    forme = np.nan_to_num(c["minutes_0.8"]) / 90
+    dispo = np.where(np.isnan(P[:, 0]), 1.0, P[:, 0])
+    c["concurrence"] = np.zeros(n)
+    c["place_libre"] = np.zeros(n)
+    for g in np.unique(groupe):
+        k = groupe == g
+        c["concurrence"][k] = (forme * dispo)[k].sum() - (forme * dispo)[k]
+        c["place_libre"][k] = (forme * (1 - dispo))[k].sum() - (forme * (1 - dispo))[k]
+    c["rang_minutes"] = rang(np.nan_to_num(c["minutes_0.55"]) + 1e-3 * prix, groupe)
+
+    # --- le match ---
+    f, force = buts_prevus(vue, avec_xg)
+    c["club_att"] = np.array([force[k][0] for k in club])
+    c["club_def"] = np.array([force[k][1] for k in club])
+    cles, blocs = [], []
+    noms = None
+    for h, g in enumerate(gws):
+        L = {k: [] for k in vue.clubs}
+        for d, e in vue.calendrier.get(g, ()):
+            a, b = f(d, e, g)
+            L[d].append((a, b, 1.0, np.exp(-b)))
+            L[e].append((b, a, 0.0, np.exp(-a)))
+        joue = np.array([bool(L[k]) for k in club], bool)
+        if not joue.any():
+            continue
+        moy = {k: np.mean(x, 0) if x else np.zeros(4) for k, x in L.items()}
+        Z = np.array([moy[k] for k in club])
+        v = dict(c, horizon=np.full(n, float(g - vue.gw)), buts_pour=Z[:, 0], buts_contre=Z[:, 1],
+                 domicile=Z[:, 2], sans_encaisser=Z[:, 3], presence=P[:, h],
+                 nb_matchs=np.array([len(L[k]) for k in club], float))
+        noms = list(v)
+        blocs.append(np.column_stack([v[k] for k in noms])[joue])
+        cles += [(ids[k], g) for k in np.flatnonzero(joue)]
+    return cles, (np.concatenate(blocs) if blocs else None), noms
+
+
+def talent(X, noms):
+    """Notes par 90 minutes ramenées vers l'a priori (prix, poste, saison passée), puis
+    multipliées par l'adversaire et le temps de jeu : ce qu'un modèle additif ne voit pas."""
+    f = lambda c: X[:, noms.index(c)]                                       # noqa: E731
+    z = lambda c: np.nan_to_num(f(c))                                       # noqa: E731
+    p = f("poste").astype(int)
+    cher = f("prix") / np.array([1, 47, 47, 62, 68.0])[p]
+    joues = np.minimum(z("matchs_vus"), 16) * z("minutes_0.94") / 90
+    avant = 0.25 * z("prec_minutes") / 90
+    xg = np.where(np.isnan(f("xg90")), 0.5 * z("buts90") + 0.5 * z("menace90") / 110,
+                  0.75 * z("xg90") + 0.25 * z("buts90"))
+    xa = np.where(np.isnan(f("xa90")), 0.4 * z("passes90") + 0.6 * z("creation90") / 105,
+                  z("xa90") + 0.15 * z("passes90"))
+    note_but = (joues * xg + avant * z("prec_xg90")
+                + 6 * np.array([0, 0, 0.035, 0.12, 0.30])[p] * cher ** 2) / (joues + avant + 6)
+    note_passe = (joues * xa + avant * z("prec_xa90")
+                  + 6 * np.array([0, 0, 0.06, 0.12, 0.10])[p] * cher ** 1.5) / (joues + avant + 6)
+    match = f("buts_pour") / np.exp(f("club_att") + 0.38)
+    attaque = (np.array([0, 6, 6, 5, 4])[p] * note_but + 3 * note_passe) * match
+    defend = np.array([0, 4, 4, 1, 0])[p] * f("sans_encaisser")
+    temps = np.where(np.isnan(f("minutes_0.8")), 30, f("minutes_0.8")) / 90
+    return np.column_stack([note_but, note_passe, match, attaque, defend, attaque + defend,
+                            (attaque + defend + 2) * temps, temps * defend, temps * attaque])
+
+
+def points_defense(l, poste):
+    """Points de contribution défensive d'une ligne (règle née en 2025-26)."""
+    if "defense" not in l or poste == 1:
+        return 0
+    a, b, c = l["defense"]
+    n = l["matchs"]
+    return 2 * n * (a + b >= 10 * n if poste == 2 else a + b + c >= 12 * n)
+
+
+# --- la cible : les points, chance en partie retirée ---
+
+# Morceaux, arbres d'un bloc, linéaire d'un bloc. Le linéaire pèse le plus : il juge mieux
+# les joueurs chers, ceux qui décident du capitaine et des gros achats.
+POIDS_MODELES = (2, 1, 3)
+PART_SERVICE = 1 / 3                     # le reste corrige le modèle en service
+GARDE_CHANCE = 0.3                       # part du but ou de la passe réels gardée dans la cible
+PART_CS = 0.6                            # part du match sans but remplacée par sa probabilité
+
+
+def exemples(nom_saison):
+    """(X, points, points sans chance, a joué 60 min, a joué) par match d'entraînement."""
+    s = guichet.charger(nom_saison)
+    but = {1: 6, 2: 6, 3: 5, 4: 4}
+    sans = {1: 4, 2: 4, 3: 1, 4: 0}
+    encaisse = {}
+    for m in s.matchs:
+        encaisse.setdefault((m.gw, m.domicile), []).append(m.buts_ext == 0)
+        encaisse.setdefault((m.gw, m.exterieur), []).append(m.buts_dom == 0)
+    xg_connus = {g for g, j in s.lignes.items()
+                 if any(l["a_xg"] for l in j.values()) and sum(l["xg"] for l in j.values()) > 0}
+    Xs, ys, zs, soixante, joue = [], [], [], [], []
+    for gw in s.gws:
+        vue = s.vue(gw)
+        gws = [g for g in range(gw, gw + HORIZON) if g in s.lignes]
+        # Une journée sur cinq sans relevé : le modèle apprend aussi à s'en passer.
+        cles, X, noms = variables(vue, gws, sans_releve=gw % 5 == 3)
+        k = {c: noms.index(c) for c in ("sans_encaisser", "minutes_0.94", "part", "journee")}
+        # Ceux que personne n'achèterait n'apprennent rien d'utile.
+        utile = (np.nan_to_num(X[:, k["minutes_0.94"]]) > 0) | (X[:, k["part"]] > 0.003) | (X[:, k["journee"]] <= 2)
+        garde = []
+        for r, (i, g) in enumerate(cles):
+            l = s.lignes[g].get(i) if utile[r] else None
+            if l is None:
+                continue
+            n, p = l["matchs"], vue.poste[i]
+            y = (l["points"] - points_defense(l, p)) / n       # absents des autres saisons
+            if g in xg_connus:
+                xg, xa = l["xg"] / n, 1.25 * l["xa"] / n     # FPL donne plus de passes que les xA
+            else:
+                xg = (0.55 * l["buts"] + 0.45 * l["menace"] / 110) / n
+                xa = (0.40 * l["passes"] + 0.60 * l["creation"] / 105) / n
+            z = y + (1 - GARDE_CHANCE) * (but[p] * (xg - l["buts"] / n) + 3 * (xa - l["passes"] / n))
+            if l["minutes"] >= 60 * n:
+                z += PART_CS * sans[p] * (X[r, k["sans_encaisser"]] - np.mean(encaisse[g, vue.club[i]]))
+            garde.append(r)
+            ys.append(y)
+            zs.append(z)
+            soixante.append(l["minutes"] >= 60 * n)
+            joue.append(l["minutes"] > 0)
+        X = X[garde]
+        Xs.append(np.column_stack([X, talent(X, noms)]))
+    return np.concatenate(Xs), np.array(ys), np.array(zs), np.array(soixante), np.array(joue)
+
+
+class Lineaire:
+    """Régression ridge : trous remplis par la moyenne, colonnes réduites."""
+
+    def __init__(self, X, y):
+        self.trou = np.nan_to_num(np.nanmean(X, 0))
+        Z = self._remplir(X)
+        self.m, self.e = Z.mean(0), Z.std(0) + 1e-9
+        self.f = Ridge(100.0).fit((Z - self.m) / self.e, y)
+
+    def _remplir(self, X):
+        return np.where(np.isnan(X), self.trou, X)
+
+    def predict(self, X):
+        return self.f.predict((self._remplir(X) - self.m) / self.e)
+
+
+def arbres(X, y, tours, feuilles=24, pas=0.04, mini=300, graine=0, but="l2"):
+    return lgb.train(dict(
+        objective=but, learning_rate=pas, num_leaves=feuilles, min_child_samples=mini, reg_lambda=10,
+        feature_fraction=0.5, bagging_fraction=0.7, bagging_freq=1, max_bin=127, seed=graine,
+        deterministic=True, force_row_wise=True, num_threads=1, verbose=-1), lgb.Dataset(X, y), tours)
+
+
+class Morceaux:
+    """Chances de jouer 60 minutes ou d'entrer, fois les points attendus dans chaque cas."""
+
+    def __init__(self, X, y, z, soixante, joue):
+        self.p60 = [arbres(X, soixante, 250, pas=0.05, but="binary"),
+                    arbres(X, soixante, 350, 12, 0.05, graine=1, but="binary")]
+        self.p1 = arbres(X, joue, 250, pas=0.05, but="binary")
+        entre = joue & ~soixante
+        self.entre = arbres(X[entre], z[entre], 80, mini=200)
+        X, y, z = X[soixante], y[soixante], z[soixante]
+        self.plein = [arbres(X, z, 200), Lineaire(X, y)]
+
+    def predict(self, X):
+        p60 = np.mean([m.predict(X) for m in self.p60], axis=0)
+        p1 = np.maximum(self.p1.predict(X), p60)
+        return (p60 * np.mean([m.predict(X) for m in self.plein], axis=0)
+                + (p1 - p60) * self.entre.predict(X))
+
+
+# --- le modèle en service, gardé pour un tiers du mélange ---
+
+BASES_S = ("minutes", "points", "titulaire", "menace", "creation", "bps", "bonus", "xg", "xa")
+NOMS_S = (["poste", "prix", "hausse", "journee", "horizon", "domicile", "force_att",
          "force_def", "adv_att", "adv_def", "dernier_minutes", "avant_dernier_minutes",
          "matchs_vus", "prec_minutes", "prec_points90", "prec_xg90", "prec_xa90",
          "prec_bonus90", "rang_prix"]
         + [f"{b}_{m}" for m in MEMOIRES for b in ("minutes", "points", "titulaire")]
-        + [f"{b}90" for b in BASES if b not in ("minutes", "titulaire")]
+        + [f"{b}90" for b in BASES_S if b not in ("minutes", "titulaire")]
         + ["part", "part_achats", "elan", "ventes_relatives", "rang_part"])
 
 
@@ -66,32 +473,23 @@ def forces(vue):
     for c, (p, k, n) in cumul.items():
         b = prec.get(c)
         a0, d0 = (b[0] / b[2] / mp, b[1] / b[2] / mc) if b else (0.82, 1.18)   # promu
-        out[c] = ((p / moy + MATCHS_PRIOR * a0) / (n + MATCHS_PRIOR),
-                  (k / moy + MATCHS_PRIOR * d0) / (n + MATCHS_PRIOR))
+        out[c] = ((p / moy + 15.0 * a0) / (n + 15.0),
+                  (k / moy + 15.0 * d0) / (n + 15.0))
     return out
 
 
-def rang(valeurs, groupes):
-    """Rang (0 = le plus haut) dans son groupe."""
-    r = np.zeros(len(valeurs))
-    for g in np.unique(groupes):
-        k = np.flatnonzero(groupes == g)
-        r[k[np.argsort(-valeurs[k], kind="stable")]] = np.arange(len(k))
-    return r
-
-
-def variables(vue, gws):
+def variables_service(vue, gws):
     """([(joueur, journée)], X). Les clubs au repos n'ont pas de ligne."""
     ids = vue.joueurs
     n, pos = len(ids), {i: k for k, i in enumerate(ids)}
     passees = sorted(vue.passe)
-    M = np.full((len(passees), n, len(BASES) + 1), np.nan)
+    M = np.full((len(passees), n, len(BASES_S) + 1), np.nan)
     premier_prix = np.array([vue.prix[i] for i in ids], float)
     vus = np.zeros(n, bool)
     for t, g in enumerate(passees):
         for i, l in vue.passe[g].items():
             k = pos[i]
-            M[t, k] = [l[b] for b in BASES] + [l["matchs"]]
+            M[t, k] = [l[b] for b in BASES_S] + [l["matchs"]]
             if not l["a_xg"]:
                 M[t, k, 7:9] = np.nan
             if not vus[k]:
@@ -115,14 +513,14 @@ def variables(vue, gws):
         w = oubli(m)
         den = (w * matchs).sum(0)
         for b in ("minutes", "points", "titulaire"):
-            num = (w * np.nan_to_num(M[:, :, BASES.index(b)])).sum(0)
+            num = (w * np.nan_to_num(M[:, :, BASES_S.index(b)])).sum(0)
             cols[f"{b}_{m}"] = np.divide(num, den, out=np.full(n, np.nan), where=den > 0)
     w = oubli(MEMOIRES[-1])
     mn = (w * np.nan_to_num(M[:, :, 0])).sum(0)
-    for b in BASES:
+    for b in BASES_S:
         if b in ("minutes", "titulaire"):
             continue
-        v = M[:, :, BASES.index(b)]
+        v = M[:, :, BASES_S.index(b)]
         connu = ~np.isnan(v).all(0) if passees else np.zeros(n, bool)
         # Ramené vers zéro sous 90 minutes : un but en 5 minutes n'est pas 18 par match.
         cols[f"{b}90"] = np.where(connu, 90 * (w * np.nan_to_num(v)).sum(0) / (mn + 90), np.nan)
@@ -166,26 +564,26 @@ def variables(vue, gws):
         v["force_def"] = np.array([f[c][1] for c in club])
         for nom, k in (("adv_att", 0), ("adv_def", 1)):
             v[nom] = np.array([np.mean([f[x[0]][k] for x in adv[c]]) if adv[c] else 0 for c in club])
-        X = np.column_stack([v[c] for c in NOMS]).astype(np.float32)
+        X = np.column_stack([v[c] for c in NOMS_S]).astype(np.float32)
         blocs.append(X[joue])
         cles += [(ids[k], g) for k in np.flatnonzero(joue)]
-    return cles, (np.concatenate(blocs) if blocs else np.zeros((0, len(NOMS)), np.float32))
+    return cles, (np.concatenate(blocs) if blocs else np.zeros((0, len(NOMS_S)), np.float32))
 
 
-def exemples(nom_saison):
+def exemples_service(nom_saison):
     """(X, y) d'une saison d'entraînement. La cible : points réels par match."""
     saison = guichet.charger(nom_saison)
     Xs, ys = [], []
     for gw in saison.gws:
         gws = [g for g in range(gw, gw + HORIZON) if g in saison.lignes]
-        cles, X = variables(saison.vue(gw), gws)
+        cles, X = variables_service(saison.vue(gw), gws)
         l = [saison.lignes[g].get(i) for i, g in cles]
         Xs.append(X[np.array([x is not None for x in l])])
         ys.append([x["points"] / x["matchs"] for x in l if x])
     return np.concatenate(Xs), np.concatenate(ys)
 
 
-def modeles():
+def modeles_service():
     """Leur moyenne fait la prévision : les erreurs se compensent en partie."""
     return [make_pipeline(SimpleImputer(keep_empty_features=True), StandardScaler(), Ridge(100.0)),
             HistGradientBoostingRegressor(
@@ -198,11 +596,15 @@ class Previsions:
 
     def __init__(self, saison):
         noms = [s for s in SAISONS_ENTRAINEMENT if s != saison.nom]
-        paires = guichet.par_saison(exemples, noms)
-        X, y = (np.concatenate(z) for z in zip(*paires))
-        # Colonnes contiguës : en float32, l'ordre des additions change les coefficients.
+        X, y, z, soixante, joue = (np.concatenate(x) for x in zip(*guichet.par_saison(exemples, noms)))
+        # Deux façons de prévoir, qui se trompent autrement : par morceaux, ou d'un bloc.
+        self.morceaux = Morceaux(X, y, z, soixante, joue)
+        self.directs = [arbres(X, z, 300), Lineaire(X, y)]
+        # Le service garde ses cinq saisons : il reste celui des mails.
+        X, y = (np.concatenate(x) for x in zip(*guichet.par_saison(
+            exemples_service, [s for s in noms if s != "2025-26"])))
         X = np.asfortranarray(X)
-        self.modeles = [m.fit(X, y) for m in modeles()]
+        self.service = [m.fit(X, y) for m in modeles_service()]
         self.deja = {}
 
     def __call__(self, vue, gws):
@@ -211,18 +613,25 @@ class Previsions:
         return self.deja[vue.gw]
 
     def _calculer(self, vue, gws):
-        cles, X = variables(vue, gws)
+        cles, X, noms = variables(vue, gws)
         out = {i: np.zeros(len(gws)) for i in vue.joueurs}
-        if cles:
-            place = {g: k for k, g in enumerate(gws)}
-            X = np.asfortranarray(X)
-            p = np.mean([m.predict(X) for m in self.modeles], axis=0)
-            for (i, g), x in zip(cles, p):
-                out[i][place[g]] = x * vue.nombre_matchs(i, g)
-        # Saison sans relevés : personne n'est signalé, comme dans le simulateur.
-        if BLESSES and vue.saison in dates.SAISONS:
-            present = dates.presence(vue.saison, vue.gw, gws)
-            out = {i: v * np.array(present[i], float) for i, v in out.items()}
+        if not cles:
+            return out
+        X = np.column_stack([X, talent(X, noms)])
+        P = [self.morceaux.predict(X), *(f.predict(X) for f in self.directs)]
+        if BLESSES:                      # les morceaux ont déjà appris l'effet d'une annonce
+            present = X[:, noms.index("presence")]
+            P[1:] = [x * np.where(np.isnan(present), 1.0, present) for x in P[1:]]
+        p = np.average(P, axis=0, weights=POIDS_MODELES) * X[:, noms.index("nb_matchs")]
+        place = {g: k for k, g in enumerate(gws)}
+        for (i, g), x in zip(cles, p):
+            out[i][place[g]] = (1 - PART_SERVICE) * x
+        cles, X = variables_service(vue, gws)
+        X = np.asfortranarray(X)
+        present = dates.presence(vue.saison, vue.gw, gws) if vue.saison in dates.SAISONS else None
+        for (i, g), x in zip(cles, np.mean([m.predict(X) for m in self.service], axis=0)):
+            la = present[i][place[g]] if present else 1.0
+            out[i][place[g]] += PART_SERVICE * x * vue.nombre_matchs(i, g) * la
         return out
 
 
