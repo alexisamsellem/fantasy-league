@@ -10,9 +10,11 @@ vient donc de copies publiques, figées à un commit précis :
   - TheodorUtvik/fpl-intelligence : toute la saison 2025-26 ;
   - ganendraditya/understat-data (Hugging Face) : xG par équipe 2020-21 à 2024-25 ;
   - ChrisMusson/FPL-ID-Map : code FPL -> identifiant Understat.
+Fiabilité de ces copies : `recherche/verif_copies.py`.
 
 Sorties dans data/recherche/understat/ : joueurs-<s>.csv, equipes-<s>.csv,
-liens-<s>.csv. Une case vide = donnée absente, jamais devinée.
+liens-<s>.csv. Une case vide = donnée absente, jamais devinée. Un joueur qui a
+joué (FPL) sans ligne Understat a une ligne `donnee=0` aux chiffres vides.
 """
 
 import collections
@@ -40,7 +42,7 @@ SEUIL = 0.8          # part des matchs Understat où FPL confirme des minutes
 CHAMPS = ("saison", "gw", "fixture", "coup_envoi", "club", "adversaire", "domicile",
           "joueur", "id_understat", "nom", "minutes", "source_minutes", "position",
           "tirs", "xg", "xa", "npxg", "passes_cles", "xgchain", "xgbuildup", "buts",
-          "passes_dec", "source")
+          "passes_dec", "source", "donnee")
 
 
 def normaliser(nom):
@@ -333,14 +335,31 @@ def main():
                            "adversaire": "" if club is None else
                            (l["_ext"] if club == l["_dom"] else l["_dom"]),
                            "domicile": "" if club is None else int(club == l["_dom"])})
-        sortie.sort(key=lambda l: (l["coup_envoi"], l["fixture"], l["id_understat"]))
+        for l in sortie:
+            l["donnee"] = 1
+        # a joué mais absent d'Understat : ligne vide, pour ne pas la lire comme un zéro
+        presents = {(l["joueur"], l["fixture"]) for l in sortie}
+        uid_de = {j: u for u, j in joueur_de.items()}
+        for j, p in f[s].items():
+            for fx, (mn, chez_lui) in p["matchs"].items():
+                if mn > 0 and (j, fx) not in presents:
+                    d, e, m = fixtures[fx]
+                    sortie.append({
+                        "saison": s, "gw": m["gw"], "fixture": fx,
+                        "coup_envoi": m["coup_envoi"].isoformat(),
+                        "club": d if chez_lui else e, "adversaire": e if chez_lui else d,
+                        "domicile": int(chez_lui), "joueur": j,
+                        "id_understat": uid_de.get(j, ""), "nom": p["nom"],
+                        "source": "manquant", "donnee": 0})
+        sortie.sort(key=lambda l: (l["coup_envoi"], l["fixture"], str(l["id_understat"]),
+                                   str(l["joueur"])))
         ecrire(SORTIE / f"understat/joueurs-{s}.csv", sortie, CHAMPS)
         eq = equipes(cal, s, [l for l in sortie if l["source"] == "2025-26"],
                      equipes_de, club_fpl)
         eq.sort(key=lambda l: (l["coup_envoi"], l["fixture"], l["club"]))
         ecrire(SORTIE / f"understat/equipes-{s}.csv", eq)
 
-        avec = {(l["joueur"], l["fixture"]) for l in sortie if l["joueur"] != ""}
+        avec = {(l["joueur"], l["fixture"]) for l in sortie if l["joueur"] != "" and l["donnee"]}
         total = relies = donnees = 0
         journal = []
         for j, p in f[s].items():
@@ -360,8 +379,9 @@ def main():
                             else round(lien[2], 3)})
         ecrire(SORTIE / f"understat/liens-{s}.csv", journal)
         non = [x for x in journal if x["id_understat"] == "" and x["minutes_fpl"] > 0]
-        print(f"{s} : {len(sortie)} lignes joueur, {len({l['fixture'] for l in sortie})} "
-              f"matchs, {len(eq) // 2} matchs équipe ; minutes FPL : relié {relies / total:.2%}, "
+        vraies = [l for l in sortie if l["donnee"]]
+        print(f"{s} : {len(vraies)} lignes joueur, {len({l['fixture'] for l in vraies})} "
+              f"matchs, {len(sortie) - len(vraies)} lignes sans donnée, {len(eq) // 2} matchs équipe ; minutes FPL : relié {relies / total:.2%}, "
               f"avec ligne {donnees / total:.2%} ; "
               f"joueurs ayant joué non reliés {len(non)} "
               f"(dont douteux {sum(x['methode'] != 'aucun candidat' for x in non)})")

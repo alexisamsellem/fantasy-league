@@ -23,7 +23,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 |---|---|---|---|
 | A. Banc d'essai, journal, anti-fuite | Opus high | en cours | `recherche/juge.py`, `essai.py` |
 | B. Blessés datés, calendrier tel que connu | Opus medium | fait ; ajout avance 16 h en cours | `rapports/donnees-datees.md` |
-| C. Cotes et Understat | Sonnet medium | cotes faites ; Understat à vérifier | `rapports/cotes-understat.md` |
+| C. Cotes et Understat | Sonnet medium | fait, vérifié | `rapports/cotes-understat.md` |
 | D. Idées : article, professionnels du FPL | Opus low | fait | `rapports/idees.md` |
 | E. Reconstruction des saisons cachées | Opus medium | fait, vérifié | `rapports/saisons-cachees.md` |
 | F. Diagnostic : où se perdent les points | Opus medium | après A | |
@@ -42,4 +42,6 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - Les mails tiennent déjà compte des blessés, pas les 2346 points du simulateur. Champion de
   départ = « en service, réel » (avec blessés). Donner les deux écarts dans le rapport final.
 - Toute donnée doit être connue 16 h avant la deadline, l'avance du mail principal.
-- Cotes : une vraie cote pour 72 à 91 % des matchs (à 0 h). E0 existe pour les saisons cachées.
+- Cotes : connues 16 h avant pour 38 à 65 % des matchs (72 à 91 % à 0 h). E0 existe pour les saisons cachées.
+- **Understat écarté des essais** : site hors service le 26/12/2026 (donc inutilisable dans les
+  mails), absent de trois saisons cachées, trou en 2024-25. L'API FPL donne xG et xA depuis 2022-23.

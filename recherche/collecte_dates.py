@@ -26,7 +26,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from recherche.dates import CHAMPS, DOSSIER, SAISONS
+from recherche.dates import AVANCE_MAIL, CHAMPS, DOSSIER, SAISONS
 
 DEPOTS = {"vaastav": "https://github.com/vaastav/Fantasy-Premier-League",
           "fplcache": "https://github.com/Randdalf/fplcache",
@@ -36,6 +36,7 @@ ENTIERS = {"id", "code", "team", "element_type", "now_cost", "transfers_in_event
            "transfers_out_event", "penalties_order", "direct_freekicks_order",
            "corners_and_indirect_freekicks_order", "chance_of_playing_next_round",
            "chance_of_playing_this_round"}
+AVANCES = (0, AVANCE_MAIL)                # heures : la deadline et le mail principal
 REELS = {"selected_by_percent", "ep_next", "ep_this"}
 
 
@@ -199,23 +200,26 @@ def collecter(saison, depots, cache, bilan):
     # À l'écart, la plus précoce est la seule sûre.
     limites = {g: min(off[g], calc.get(g, off[g])) for g in off}
 
+    coupes = {(g, a): l - a * 3600 for g, l in limites.items() for a in AVANCES}
+
     choix = {}
-    for g, limite in limites.items():
+    for cle, limite in coupes.items():
         avant = [c for c in cache if c[0] < limite]
         if avant and limite - avant[-1][0] < 14 * 86400:
-            choix[g] = avant[-1]
+            choix[cle] = avant[-1]
     contenus = depots["fplcache"].lire([c[2] for c in choix.values()])
     etats, vus, faux = [], set(), []
-    for g, (t, chemin, objet, _) in sorted(choix.items()):
+    for (g, a), (t, chemin, objet, _) in sorted(choix.items()):
         x = json.loads(lzma.decompress(contenus[objet]))
         suivante = [e["id"] for e in x["events"] if e["is_next"]]
         if suivante != [g]:
-            faux.append((g, suivante, iso(t)))
+            faux.append((g, a, suivante, iso(t)))
         if abs(secondes(x["events"][0]["deadline_time"]) - off[1]) > 60 * 86400:
             continue                        # l'API servait encore l'ancienne saison
         if chemin not in vus:
             vus.add(chemin)
-            etats.append(etat(t, "fplcache", chemin, x["elements"]))
+            etats.append({**etat(t, "fplcache", chemin, x["elements"]),
+                          "deadlines": {e["id"]: e["deadline_time"] for e in x["events"]}})
     bilan["fplcache_journee_suivante_differente"] = faux
 
     v = depots["vaastav"]
@@ -237,13 +241,13 @@ def collecter(saison, depots, cache, bilan):
                 cals.append({"instant": iso(t), "source": "vaastav", "ref": h,
                              "matchs": cal, "sans_date": sans})
     # Calendriers du site : chaque changement, et la dernière version avant chaque
-    # deadline (pour que l'âge soit celui de la dernière vérification).
+    # coupe (pour que l'âge soit celui de la dernière vérification).
     o = depots["optimized"]
     versions = versions_optimized(o, saison, "fixture")
     objets = o.resoudre([(h, l) for _, h, l in versions])
     contenus = o.lire(objets)
     utiles = {max((v[0] for v in versions if v[0] < l), default=None)
-              for l in limites.values()}
+              for l in coupes.values()}
     avant = None
     for (t, h, l), objet in zip(versions, objets):
         cal, sans = calendrier(contenus[objet])
@@ -254,7 +258,7 @@ def collecter(saison, depots, cache, bilan):
     # Joueurs du site : seulement là où fplcache n'existait pas encore.
     versions = versions_optimized(o, saison, "element")
     manque = [max((v for v in versions if v[0] < l), default=None)
-              for g, l in limites.items() if g not in choix]
+              for cle, l in coupes.items() if cle not in choix]
     manque = sorted({v for v in manque if v})
     if manque:
         objets = o.resoudre([(h, l) for _, h, l in manque])
