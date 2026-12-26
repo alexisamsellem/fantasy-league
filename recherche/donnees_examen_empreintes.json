@@ -1,0 +1,10 @@
+{
+ "cotes/avant-match-2016-17.csv": "417c05e8dbcb014a08870f97c59208e4ca87e89042d62d222f5f95b656b9512d",
+ "cotes/avant-match-2017-18.csv": "228e3ec2ae7ce1fff913ba3a9bfbf0335cacc9a407815c35a6fa60c70086dfdb",
+ "cotes/avant-match-2018-19.csv": "9a8ec63295de8d5032e51f281873df3f71ecab82037b616509c4be8805bacf36",
+ "cotes/avant-match-2019-20.csv": "47c98648a34d5670b4587a5a1f0e1bb7edf918f22340edb469b96b63fe6a4a2b",
+ "dates/calendriers-2019-20.json.gz": "6a7c39e4ccb057a1fbd9987a8feba769ff964aa0bc40b6d3e32adfdf19d2e2bd",
+ "dates/deadlines.json": "9424f7433b947f6dbb57c2a19d24f0223e06ab7b32ce67c0ec1696347ec836bf",
+ "dates/etats-2018-19.json.gz": "5832ae79cf693cdda05832a5c750d9fdb6b33f1bb23791d6425b310c0ab983d0",
+ "dates/etats-2019-20.json.gz": "5409a5add61482ea987e64ae9c9e82f63b3d2624cbbd93361e1ff83f26726d23"
+}

@@ -121,3 +121,9 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - **Décisions, vague 2 finie** (essais 25, 28 ; `rapports/essais-decisions-2.md`). Écartés hors jeu : tirages multiples, agir ou attendre, dates de jokers,
   départ en vue d'un wildcard, effectif flexible, ordre du banc. Le meilleur de 24 calendriers de jokers choisi après coup ne gagne que +11 à +13.
   Fragilité à dire : sans 2024-25, le gain de l'essai 28 sur l'essai 12 tombe à +6 en normal et +14 en caché. Famille fermée.
+- **Lanceur d'examen prêt** (`rapports/preparation-examen.md`), examen NON passé. `python3 -m recherche.examen --candidat X.py` vérifie sans jouer ;
+  machine calme obligatoire. Privé des données absentes en 2016-20, l'essai 28 ne garde que +15 à +21 par saison sur le service (au lieu de +69) :
+  l'examen voit mal son gain. Correctif : apprendre aussi sans ces données (+24 ; +11 à +36, meilleur de deux). À dire au rapport final.
+- **Décidé avant l'examen** : le candidat est le champion final, plus une adaptation aux données absentes, choisie sur 2020-26 seulement et
+  identique au champion quand les données existent. Il n'apprend de 2025-26 que si un essai qui retire cette saison fait moins bien.
+- Bogue à signaler : « Expected back 29 Feb » fait planter `fpl_advisor/systeme.py` les années bissextiles (prochain : février 2028).
