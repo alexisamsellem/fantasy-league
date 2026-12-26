@@ -22,8 +22,8 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 | Tâche | Worker | État | Résultat |
 |---|---|---|---|
 | A. Banc d'essai, journal, anti-fuite | Opus high | en cours | `recherche/juge.py`, `essai.py` |
-| B. Blessés datés, calendrier tel que connu | Opus medium | en cours | `rapports/donnees-datees.md` |
-| C. Cotes et Understat | Sonnet medium | en cours | `rapports/cotes-understat.md` |
+| B. Blessés datés, calendrier tel que connu | Opus medium | fait ; ajout avance 16 h en cours | `rapports/donnees-datees.md` |
+| C. Cotes et Understat | Sonnet medium | cotes faites ; Understat à vérifier | `rapports/cotes-understat.md` |
 | D. Idées : article, professionnels du FPL | Opus low | fait | `rapports/idees.md` |
 | E. Reconstruction des saisons cachées | Opus medium | fait, vérifié | `rapports/saisons-cachees.md` |
 | F. Diagnostic : où se perdent les points | Opus medium | après A | |
@@ -39,3 +39,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   0,5 à 0,7 avec le résultat du jour). Cotes de clôture interdites aussi.
 - Ne pas ouvrir les sources qui parlent des saisons cachées (O'Brien, Massive Data, AlpsCode).
 - Contribution défensive : n'existe qu'en 2025-26, à juger à part.
+- Les mails tiennent déjà compte des blessés, pas les 2346 points du simulateur. Champion de
+  départ = « en service, réel » (avec blessés). Donner les deux écarts dans le rapport final.
+- Toute donnée doit être connue 16 h avant la deadline, l'avance du mail principal.
+- Cotes : une vraie cote pour 72 à 91 % des matchs (à 0 h). E0 existe pour les saisons cachées.
