@@ -25,8 +25,13 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 | B. Blessés datés, calendrier tel que connu | Opus medium | en cours | `rapports/donnees-datees.md` |
 | C. Cotes et Understat | Sonnet medium | en cours | `rapports/cotes-understat.md` |
 | D. Idées : article, professionnels du FPL | Opus low | en cours | `rapports/idees.md` |
-| E. Reconstruction des saisons cachées | Opus medium | en cours | `rapports/saisons-cachees.md` |
+| E. Reconstruction des saisons cachées | Opus medium | fait, vérifié | `rapports/saisons-cachees.md` |
 | F. Diagnostic : où se perdent les points | Opus medium | après A | |
 | G. Essais (50 au moins) | selon l'essai | après F | `recherche/JOURNAL.md` |
 | H. Examen, une fois | Opus high | | |
 | I. Branchement mails, relecture, PR | Opus high | | |
+
+## À savoir
+- Examen : charger les saisons par `recherche.saisons_cachees.charger(saison, examen=True)`.
+  Absents dans les quatre : xG, xA, titularisations, xP, tireurs. Blessés datés : 2018-19 et
+  2019-20 seulement. Un candidat qui en dépend doit marcher sans (à tester sur 2020-26).
