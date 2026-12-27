@@ -140,3 +140,6 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - Reste : relecture indépendante du lanceur, examen, PR si réussi, topo.
 - **EXAMEN PASSÉ LE 27/12/2026 : ÉCHOUÉ.** +36 par saison (2218 contre 2182), +0,94 (-0,33 ; +2,20), 2/4. Donc pas de branchement ni de PR.
   Bilan : `rapports/bilan-final.md`. Travail terminé ; quatre décisions attendent l'utilisateur.
+- **Décision de l'utilisateur (27/12/2026) : aucun paiement.** Écartés : API X (0,005 $ par message lu) et cotes par joueur (59 $).
+- Titulaires, mesuré sur 2020-26 : un joueur sain à 60 minutes ou plus sur ses deux derniers matchs y rejoue à 85 % à la journée suivante, 70 % quatre
+  semaines après (79 % si aucune blessure n'est annoncée ce jour-là).
