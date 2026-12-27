@@ -127,3 +127,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
 - **Décidé avant l'examen** : le candidat est le champion final, plus une adaptation aux données absentes, choisie sur 2020-26 seulement et
   identique au champion quand les données existent. Il n'apprend de 2025-26 que si un essai qui retire cette saison fait moins bien.
 - Bogue à signaler : « Expected back 29 Feb » fait planter `fpl_advisor/systeme.py` les années bissextiles (prochain : février 2028).
+- **Regard neuf fini** (essais 31 à 35, 38 ; `rapports/essais-regard-neuf.md`) : match simulé, valeur d'effectif, oublis, modèle corrigé en saison : tous
+  rejetés. Hors jeu : politique apprise sur les points, comité de plans, régimes de saison : perdent ou nuls. Outil : `recherche.relire_sans_chance`.
+  Toutes les familles sont fermées. On s'arrête sous 50 essais, à dire et expliquer dans le topo.
+- Reste : adaptation aux données absentes (essais 36, 37…), puis parties neuves (une version), puis examen, puis PR si réussi, puis topo.
