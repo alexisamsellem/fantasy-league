@@ -6,7 +6,7 @@ calculé ni affiché : seulement des colonnes, des dates et des comptes.
 ## À retenir
 
 - **Le lanceur est prêt** et la répétition générale va au bout, avec le champion et avec le
-  système en service. Il est versé dans Git ; il manque le candidat final, greffé, jugé et versé.
+  système en service. Le candidat est l'essai 39 (section 6) ; il reste à le verser dans Git.
 - **Le champion doit être adapté** (section 6). Sans adaptation, son avance de 69 points par saison tombe à
   15 ou 20 points quand on lui retire ce qui manque en 2016-20, et le bas de l'intervalle passe
   sous zéro. Adapté, il en garde environ 35, et j'estime sa chance de réussir à une sur trois.
@@ -267,6 +267,36 @@ titularisations et tireurs sont cachés partout ; les blessés aussi, si la sais
 **Pour l'examen** : greffer le champion final, le faire passer chez le juge (il doit faire exactement les points du
 champion, donc « rejeté, mêmes points »), puis le verser. Le lanceur exige que le candidat soit au journal.
 
+### Le candidat de l'examen (27/12/2026)
+
+`recherche/essais/039-candidat-de-l-examen-champion-28-adapte-aux-donnee.py`, empreinte `a4dc6ac9…` : l'essai 28
+greffé par `greffe_absences.py`, rien d'autre.
+
+**Chez le juge, essai 39 : identique à l'essai 28.** Mêmes points et mêmes décisions, partie par partie, dans les deux
+calendriers : 2416 en normal, 2387 en caché. Verdict « rejeté, mêmes points que le champion », comme annoncé.
+Test anti-fuite réussi.
+
+**Sur les parties neuves** (12 à 35, jouées une seule fois, contre le système en service réel, points par saison) :
+
+| Calendrier normal | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 | Moyenne |
+|---|---|---|---|---|---|---|---|
+| candidat | 2441 | 2402 | 2357 | 2496 | 2467 | 2271 | **2406** |
+| écart avec le service | +94 | −39 | −30 | +68 | +212 | −19 | **+48** |
+
+| Calendrier caché | 2020-21 | 2021-22 | 2022-23 | 2023-24 | 2024-25 | 2025-26 | Moyenne |
+|---|---|---|---|---|---|---|---|
+| candidat | 2361 | 2418 | 2335 | 2456 | 2524 | 2255 | **2392** |
+| écart avec le service | +126 | −5 | +26 | +94 | +198 | −1 | **+73** |
+
+- Normal : +1,26 par journée (+0,31 ; +2,25), 3 saisons sur 6. Caché : +1,93 (+0,97 ; +2,92), 4 saisons sur 6.
+- **La condition posée avant l'examen est remplie** : l'avance moyenne en calendrier caché est positive.
+- En normal, l'avance passe de 69 points sur les parties du juge à 48 sur les neuves : une partie venait bien de la
+  chance. En caché, elle tient : 80 avant, 73 maintenant.
+- Les saisons, elles, ne sont pas neuves : le candidat a été choisi sur elles. 2024-25 pèse lourd ; sans elle, l'avance
+  moyenne est de +15 en normal et de +48 en caché.
+- Dans ces parties, les données existent : la greffe dort. Elles ne disent rien de l'examen lui-même, dont la chance de
+  réussite reste estimée à une sur trois.
+
 ### Quelle chance de réussir ?
 
 Simulation (`recherche/chance_examen.py`) : quatre saisons tirées des mesures, deux en (b) et deux en (d), règle
@@ -306,3 +336,5 @@ de la chance. La règle ne change pas : en cas d'échec, rien n'est branché.
   permet alors de corriger et de relancer.
 - **File du juge bloquée 16 minutes** (27/12, de 1 h 43 à 1 h 59 UTC) par un script de lancement à moi, mal écrit, qui la gardait
   sans rien calculer. Arrêté ; aucun essai n'attendait. Le lanceur de l'examen n'a pas ce défaut.
+- **Redémarrage de la machine** (27/12) : rien de perdu. Juge, archives, saisons cachées, cotes et blessés datés sont conformes à
+  leurs empreintes, et les parties du champion et du système en service, gardées par le juge, sont toujours valables.

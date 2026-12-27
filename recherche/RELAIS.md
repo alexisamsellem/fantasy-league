@@ -135,3 +135,6 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   le service au lieu de +15 et +21. Essai 36 (xG estimés) : -0,37, rejeté. Essai 37 (sans 2025-26) : -0,32 et -0,40 en caché, donc le candidat
   en apprend. Chance de réussir l'examen : environ une sur trois. Règle précisée avant l'examen dans la spec (27/12).
 - Reste : essai 39 (candidat greffé, mêmes points que le 28 attendus), parties neuves, examen, PR si réussi, topo.
+- **Essai 39 = candidat de l'examen** (`recherche/essais/039-*.py`, empreinte a4dc6ac9), mêmes décisions que le 28. **Parties neuves** contre le service réel :
+  normal +48 par saison (+12 ; +85), 3/6 ; caché **+73** (+37 ; +110), 4/6, 2392 contre 2319. Sans 2024-25 : +15 et +48. Condition remplie.
+- Reste : relecture indépendante du lanceur, examen, PR si réussi, topo.

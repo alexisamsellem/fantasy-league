@@ -2,7 +2,7 @@
 
 Écrit par `recherche/juge.py`. Ne pas modifier à la main.
 
-**38 essais jugés, 2 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
+**39 essais jugés, 2 gardé(s), 0 brouillon(s) regardé(s).** Plus on regarde, plus un essai peut gagner par chance : l'examen final seul tranche.
 
 **Champion : essai n° 28, Essai 25, remplacements comptés joueur par joueur**, 2416 points par saison, +1,82 (+0,86 ; +2,83) point par journée contre le système en service réel.
 
@@ -48,6 +48,7 @@
 | 36 | xG, xA et titularisations estimés là où ils manquent | En 2020-21, 2021-22 et 2022-23 J1 à J16, FPL ne donne ni xG ni titularisations : les estimer d'après threat, creativity, buts, passes et minutes (relation apprise par poste, sans la saison jouée) donne de meilleurs exemples et reconnaît mieux les vedettes de ces saisons | 2402 | −0,37 (−0,73 ; +0,01) | 2/6 | +1,45 (+0,44 ; +2,48) | +1,38 (+0,36 ; +2,37) | −0,16 (−0,61 ; +0,29) | rejeté | fait moins de points que le champion ; gagne 2 saisons sur 6, il en faut 4 ; le gain disparaît quand les journées doubles sont cachées |
 | 37 | Champion sans 2025-26 à l'entraînement | Mesure demandée par la règle d'examen : retirer 2025-26 de l'entraînement doit coûter des points, en normal et en caché ; sinon le candidat final n'en apprendra pas | 2404 | −0,32 (−0,74 ; +0,09) | 1/6 | +1,50 (+0,48 ; +2,53) | +1,42 (+0,40 ; +2,45) | −0,40 (−0,78 ; −0,07) | rejeté | fait moins de points que le champion ; gagne 1 saisons sur 6, il en faut 4 ; le gain disparaît quand les journées doubles sont cachées |
 | 38 | Réunion 5 : essai 30, match joué et valeur d'effectif | Annoncée avant toute mesure, avec sa règle d'envoi : contribution défensive, statut de titulaire, match joué et valeur d'effectif, aucun réglage. Au labo, 12 parties neuves par saison, chance retirée : +25 (±12) par saison en normal, +18 (±21) en caché | 2422 | +0,15 (−0,36 ; +0,68) | 3/6 | +1,98 (+1,02 ; +2,97) | +1,90 (+0,93 ; +2,92) | +0,33 (−0,13 ; +0,81) | rejeté | gagne 3 saisons sur 6, il en faut 4 ; l'écart peut venir de la chance |
+| 39 | Candidat de l'examen : champion 28 adapté aux données absentes | Greffe greffe_absences.py sur l'essai 28 : pour une saison d'avant 2020-21, apprendre aussi sans xG, titularisations, tireurs ni blessés. Inactive sur les six saisons jugées : exactement les points de l'essai 28 attendus, donc rejeté comme identique | 2416 | +0,00 (+0,00 ; +0,00) | 0/6 | +1,82 (+0,86 ; +2,83) | +1,75 (+0,77 ; +2,75) | +0,00 (+0,00 ; +0,00) | rejeté | mêmes points que le champion ; gagne 0 saisons sur 6, il en faut 4 ; le gain disparaît quand les journées doubles sont cachées |
 
 ## Détail par saison
 
@@ -91,3 +92,4 @@
 | 36 | 2430 | 2416 | 2369 | 2468 | 2457 | 2272 | 752 s |
 | 37 | 2431 | 2392 | 2344 | 2501 | 2465 | 2289 | 618 s |
 | 38 | 2429 | 2344 | 2402 | 2530 | 2464 | 2362 | 714 s |
+| 39 | 2429 | 2428 | 2349 | 2510 | 2490 | 2289 | 605 s |
