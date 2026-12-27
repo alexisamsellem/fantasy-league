@@ -131,3 +131,7 @@ Orchestrateur : pense, distribue, vérifie, ne fait pas le travail. Workers : So
   rejetés. Hors jeu : politique apprise sur les points, comité de plans, régimes de saison : perdent ou nuls. Outil : `recherche.relire_sans_chance`.
   Toutes les familles sont fermées. On s'arrête sous 50 essais, à dire et expliquer dans le topo.
 - Reste : adaptation aux données absentes (essais 36, 37…), puis parties neuves (une version), puis examen, puis PR si réussi, puis topo.
+- **Adaptation choisie : « cacher »** (`greffe_absences.py`, section 6 de `preparation-examen.md`) : sans les données absentes, +39 et +31 par saison sur
+  le service au lieu de +15 et +21. Essai 36 (xG estimés) : -0,37, rejeté. Essai 37 (sans 2025-26) : -0,32 et -0,40 en caché, donc le candidat
+  en apprend. Chance de réussir l'examen : environ une sur trois. Règle précisée avant l'examen dans la spec (27/12).
+- Reste : essai 39 (candidat greffé, mêmes points que le 28 attendus), parties neuves, examen, PR si réussi, topo.

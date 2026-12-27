@@ -6,10 +6,10 @@ calculé ni affiché : seulement des colonnes, des dates et des comptes.
 ## À retenir
 
 - **Le lanceur est prêt** et la répétition générale va au bout, avec le champion et avec le
-  système en service. Il reste à verser les fichiers dans Git : l'examen refuse de partir avant.
-- **Le champion n'est pas prêt, à mon avis.** Son avance de 69 points par saison tombe à
+  système en service. Il est versé dans Git ; il manque le candidat final, greffé, jugé et versé.
+- **Le champion doit être adapté** (section 6). Sans adaptation, son avance de 69 points par saison tombe à
   15 ou 20 points quand on lui retire ce qui manque en 2016-20, et le bas de l'intervalle passe
-  sous zéro. Tel quel, il a peu de chances de tenir les trois conditions de la règle.
+  sous zéro. Adapté, il en garde environ 35, et j'estime sa chance de réussir à une sur trois.
 - Une partie de cette perte est un défaut réparable : le champion remplace un chiffre absent par la
   moyenne, ce qui rabaisse les bons joueurs. Le correctif essayé rend 24 points par saison (+11 ; +36)
   dans la situation de 2016-18, 10 points (−3 ; +22) dans celle de 2018-20.
@@ -145,6 +145,8 @@ l'apprentissage. Quelques lignes dans `exemples` et `variables`. Trois variantes
 Trois variantes regardées sur les mêmes saisons : B est la meilleure des trois, il faut s'attendre à un peu
 moins. Le principe est simple et ne règle aucun nombre, ce qui limite le risque.
 
+*(Suite et décision : section 6. Le candidat retenu est le champion avec les variantes B et C réunies.)*
+
 **Ma recommandation : ne pas passer l'examen avec l'essai 28 tel quel.** Faire un essai officiel qui garde le
 champion à l'identique quand les données existent, et apprend sans elles (B ou C) quand elles manquent. Il aura
 les mêmes points que le champion chez le juge, donc le verdict « rejeté, mêmes points » : décider d'avance, par
@@ -187,6 +189,9 @@ n'existe pas.
 
 ## 5. Ce que la règle ne tranche pas
 
+**Décidé par l'orchestrateur le 26/12/2026** : tous les choix par défaut sont acceptés. Les deux premières lignes
+sont réglées en section 6 : le candidat apprend de 2025-26, et c'est le champion final greffé.
+
 | Question | Ce que fait le lanceur | Ma recommandation |
 |---|---|---|
 | **Apprendre de 2025-26 ?** La règle le permet « si un essai du journal a montré que cela rapporte ». Aucun essai ne l'a isolé ; les essais 12 et 28, gardés, s'en servent. | laisse faire le candidat | décider avant : juger une fois le candidat sans 2025-26, ou écrire que les essais gardés suffisent |
@@ -198,7 +203,96 @@ n'existe pas.
 | Test anti-fuite pendant l'examen | oui ; une fuite arrête tout sans score | garder |
 | Égalité de points sur une saison | n'est pas une saison gagnée, comme chez le juge | garder |
 
-## 6. Incidents et limites
+## 6. Adapter le candidat aux données absentes
+
+### Annoncé avant de jouer (26/12/2026, 23 h 45 UTC)
+
+- **Essai « xG estimés »** (chez le juge, avec calendrier caché) : le champion, où xG, xA et titularisations sont
+  estimés là où FPL ne les donnait pas (2020-21, 2021-22, 2022-23 J1 à J16), à l'entraînement et en jeu.
+  Hypothèse : de meilleurs exemples et des vedettes mieux reconnues en 2020-23.
+- **Essai « sans 2025-26 »** : le champion n'apprend pas de 2025-26. Le candidat final n'en apprend que si cet
+  essai fait moins de points que le champion **en normal et en caché**.
+- **Adaptation**, quatre versions, de la plus simple à la moins simple : rien ; cacher (apprendre comme on va jouer) ;
+  estimer ; les deux. Choix : la plus simple parmi celles dont la moyenne des situations (b) et (d) est à moins de
+  5 points par saison de la meilleure. Aucune version ajoutée après avoir vu le tableau.
+
+### Les deux essais officiels
+
+Contre le champion (essai 28), par journée :
+
+| Essai | Points par saison | Normal | Calendrier caché | Verdict |
+|---|---|---|---|---|
+| 36, xG, xA et titularisations estimés | 2402 | −0,37 (−0,73 ; +0,01), 2/6 | −0,16 (−0,61 ; +0,29), 2/6 | rejeté |
+| 37, sans 2025-26 à l'entraînement | 2404 | −0,32 (−0,74 ; +0,09), 1/6 | −0,40 (−0,78 ; −0,07), 1/6 | rejeté |
+
+- **Le candidat continue d'apprendre de 2025-26** : l'essai 37 fait moins de points dans les deux calendriers.
+  La condition écrite dans la règle d'examen est donc remplie.
+- **Estimer ne rapporte rien au champion**, alors que l'estimation elle-même est bonne. `threat`, `creativity` et
+  `influence` existent dans les quatre saisons cachées, sans une case vide. Par match, sur une saison jamais vue,
+  elle explique 48 à 68 % des variations du xG et 34 à 53 % de celles du xA, avec les mêmes coefficients chaque année.
+  La titularisation (45 minutes environ) est juste 97 fois sur 100. Explication probable, non vérifiée :
+  le modèle lisait déjà `threat` et `creativity`, l'estimation ne lui apprend rien de neuf.
+
+### Le choix de l'adaptation
+
+Points par saison, saison jouée privée de ses données, six saisons. Service : 2350 en (b), 2346 en (d).
+
+| Version | (b), comme 2016-18 | (d), comme 2018-20 | Moyenne | Contre le service (b) | Contre le service (d) |
+|---|---|---|---|---|---|
+| rien (champion) | 2365 | 2367 | 2366 | +15 (−20 ; +50), 3/6 | +21 (−14 ; +57), 3/6 |
+| **cacher** | **2389** | **2377** | **2383** | +39 (+4 ; +72), 4/6 | +31 (−6 ; +67), 4/6 |
+| estimer | 2372 | 2368 | 2370 | +22 (−15 ; +58), 3/6 | +22 (−15 ; +60), 4/6 |
+| les deux | 2381 | 2373 | 2377 | +31 (−4 ; +66), 3/6 | +27 (−11 ; +65), 3/6 |
+
+**Choisie, selon la règle : « cacher ».** C'est la meilleure, et « rien », la seule plus simple, est à 17 points.
+Réserve : « cacher » réunit les variantes B et C, dont je connaissais déjà les scores quand la règle a été posée.
+Les écarts entre versions sont petits devant le hasard.
+
+### La greffe
+
+`python3 recherche/greffe_absences.py SOURCE SORTIE` : quatorze petits remplacements, aucun nombre à régler.
+Elle ne s'active que pour une saison antérieure à 2020-21. Alors, pendant l'apprentissage, xG, xA,
+titularisations et tireurs sont cachés partout ; les blessés aussi, si la saison jouée n'a aucun relevé.
+
+- **2020-21 et 2021-22 : la greffe ne fait rien.** Le xG y manque déjà, mais ces saisons ont des blessés datés et des
+  tireurs, et le champion a été choisi tel quel sur elles. Y activer la greffe changerait le champion jugé.
+- Si le futur champion a changé de forme, la greffe dit quel morceau manque et n'écrit rien.
+- **Identique au champion quand les données existent** : sur les six saisons, 12 parties, le champion greffé prend
+  exactement les décisions enregistrées par le juge pour l'essai 28. Un test plus court le revérifie.
+- **Répétition générale avec la greffe forcée active** : au bout, anti-fuite réussi, 2388 points contre 2343, +1,19 par
+  journée (−0,87 ; +3,09), 1 saison sur 2.
+- La ligne « cacher » du tableau est celle du fichier livré : rejoué sur les six saisons dans les deux situations, il
+  prend exactement les mêmes décisions que B et C. Les versions « estimer » viennent de `recherche/greffe_xg_estime.py`.
+
+**Pour l'examen** : greffer le champion final, le faire passer chez le juge (il doit faire exactement les points du
+champion, donc « rejeté, mêmes points »), puis le verser. Le lanceur exige que le candidat soit au journal.
+
+### Quelle chance de réussir ?
+
+Simulation (`recherche/chance_examen.py`) : quatre saisons tirées des mesures, deux en (b) et deux en (d), règle
+entière. L'avantage moyen est lui-même incertain et retiré à chaque tirage.
+
+| Part de l'avantage mesuré qui est vraie | Réussi | Plus de points | 3 saisons sur 4 | Bas de l'intervalle > 0 |
+|---|---|---|---|---|
+| 100 % (+35 par saison) | **42 %** | 77 % | 60 % | 45 % |
+| 75 % | 35 % | 71 % | 55 % | 38 % |
+| 50 % | 28 % | 64 % | 47 % | 30 % |
+| candidat sans aucun avantage | 13 % | 51 % | 32 % | 14 % |
+
+**Mon estimation : environ une chance sur trois.** Le candidat a été choisi sur ces mêmes saisons, donc une
+partie de son avance est de la chance. La condition la plus dure est l'intervalle. Selon la saison, l'écart du
+champion greffé va de −62 à +153 points : quatre saisons ne suffisent pas à trancher.
+
+**Ce que l'examen peut voir** : si les prévisions de base, la force des clubs par les cotes et le plan de transferts
+battent le système en service sur des saisons jamais touchées. Un grand avantage passerait : à 70 points par saison,
+70 % de réussite ; à 100, environ 90 %.
+
+**Ce qu'il ne peut pas voir** : la moitié du gain mesuré (+35 au lieu de +69), qui vient des blessés frais, des tireurs et du
+xG, absents en 2016-20 mais présents dans les vrais mails ; la contribution défensive, née en 2025-26 ; les vrais calendriers
+d'époque. **Un échec ne prouverait donc pas que le champion est inutile aujourd'hui**, et une réussite peut encore venir
+de la chance. La règle ne change pas : en cas d'échec, rien n'est branché.
+
+## 7. Incidents et limites
 
 - **« Expected back 29 Feb »** : `fpl_advisor/systeme.py` essaie aussi l'année d'avant et d'après, où cette date
   n'existe pas, et s'arrête. Contourné dans la salle d'examen seulement, avec le même résultat ailleurs. Le bogue reste
@@ -210,3 +304,5 @@ n'existe pas.
 - Le mode examen n'a été exercé qu'avec une fausse épreuve. Les données cachées de chaque journée (cotes, blessés, deadlines)
   ont été lues une par une sans erreur, mais aucun système n'a joué ces saisons : un plantage reste possible. La règle
   permet alors de corriger et de relancer.
+- **File du juge bloquée 16 minutes** (27/12, de 1 h 43 à 1 h 59 UTC) par un script de lancement à moi, mal écrit, qui la gardait
+  sans rien calculer. Arrêté ; aucun essai n'attendait. Le lanceur de l'examen n'a pas ce défaut.
