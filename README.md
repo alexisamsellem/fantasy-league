@@ -1,8 +1,8 @@
 # fantasy-league — conseiller FPL Classic (V0)
 
 Agent de décision Fantasy Premier League en mode **conseiller** : lecture seule,
-données publiques gratuites, validation humaine de toute décision. Objectif
-principal : gagner une mini-ligue privée ; le rang global sert de benchmark.
+données publiques gratuites, validation humaine de toute décision. Objectif :
+le plus de points possible, par saison et par journée.
 Le cadrage complet est dans `dossier-conception-agent-fpl.md`.
 
 ## Le rituel avant chaque deadline (5 minutes)
@@ -53,8 +53,9 @@ est dans `docs/architecture.md`.
 l'effectif que pour la dernière GW close : un transfert déjà effectué pour la GW
 visée rend le rapport caduc. Le contrôle `effectif_a_jour` ne peut bloquer
 que les mouvements déjà visibles. Si tu as déjà transféré, ignore le conseil.
-Après un Free Hit, la recommandation reste bloquée tant que les derniers
-picks publics correspondent à l’effectif temporaire.
+Après un Free Hit, l'ancien calcul reste bloqué tant que les derniers picks
+publics correspondent à l’effectif temporaire ; le nouveau système, lui, repart
+de l'équipe d'avant.
 
 Le scan hebdomadaire compare tous les échanges un pour un sur le meilleur
 XI des trois prochaines journées. Il exclut le bonus du brassard et les
@@ -89,11 +90,12 @@ personnelle.
 
 « Prépare ma GW20 » suffit : `AGENTS.md` donne les règles et
 `.claude/skills/preparer-gw/SKILL.md` la marche à suivre. Le calcul est fait par
-`scripts/preparer_gw.py`, qui compare jokers et transferts en une page.
+`scripts/preparer_gw.py --manager <numéro>`, qui lit l'équipe dans l'API publique
+et compare jokers et transferts en une page.
 
 ## Mesurer une idée avant de l'adopter
 
-`simulateur/` rejoue cinq saisons passées et note chaque méthode en points :
+`simulateur/` rejoue six saisons passées et note chaque méthode en points :
 `python3 -m simulateur`. Il demande `numpy` et `scipy`, le conseiller non.
 Résultats et mode d'emploi : `simulateur/README.md`.
 
@@ -111,8 +113,9 @@ journée, au plus :
    une heure fixe : GitHub ne lance en réalité que 3 à 4 passages par jour (voir
    plus bas) ;
 2. **le rappel**, 2 h 30 avant — vendredi 17 h. Le moteur recalcule, et le
-   mail ne part QUE si la décision a changé (transfert, capitaine, vice ou
-   onze). Il s'ouvre alors sur « ça a changé depuis le premier mail » ;
+   mail ne part QUE si un joueur conseillé s'est blessé entre-temps. Il s'ouvre
+   alors sur « ça a changé depuis le premier mail ». **Ne pas compter dessus :**
+   GitHub n'est passé à temps que pour 6 des 16 journées GW3 à GW18 ;
 3. **le bilan**, une fois la journée jouée et les points validés par FPL : le
    score face à la moyenne, le brassard face au meilleur choix possible, le
    transfert, le banc, le prévu face au réel, les classements, et la note du
@@ -132,7 +135,9 @@ pas. Pour un envoi à heure exacte, il faudrait un déclencheur externe (voir
 **À partir de la GW18, le mail suit le nouveau système** (`fpl_advisor/systeme.py`) :
 un modèle entraîné sur cinq saisons, qui décide les transferts, le capitaine et
 le joker de la semaine. Il a réussi son examen sur une saison jamais vue (2275
-points contre 1978 pour l'ancienne règle, voir `simulateur/README.md`).
+points contre 1978 pour l'ancienne règle, voir `simulateur/README.md`). Le mail
+part avant tout enregistrement dans le dépôt : une panne de GitHub à cette étape
+ne le bloque pas.
 L'ancien calcul reste affiché dessous jusqu'à la GW20, et part en pièce jointe.
 Si le nouveau système échoue, le mail de l'ancien calcul part à sa place. Le
 rappel ne change le conseil que si un joueur conseillé s'est blessé entre-temps.
@@ -145,9 +150,9 @@ jointe : le mail décide, les pièces jointes prouvent. HTML et texte sont
 produits ensemble, et un test vérifie qu'ils portent la même équipe — un client
 qui n'affiche que le texte ne doit pas recevoir une autre décision.
 
-Aucune donnée personnelle n'entre dans Git : les rapports partent en pièce
-jointe et en artefact GitHub (30 jours), jamais en commit. **Tant que le dépôt
-est public, toute personne connectée à GitHub peut télécharger ces artefacts.**
+Aucune donnée personnelle n'entre dans Git : les rapports partent seulement en
+pièce jointe, jamais en commit ni en artefact GitHub. Les journaux GitHub Actions
+sont publics avec le dépôt : ils ne nomment ni joueur conseillé ni score.
 
 Secrets à créer dans **Settings → Secrets and variables → Actions** :
 
@@ -204,7 +209,8 @@ verser le fichier au dépôt — un chemin en `.gz` est compressé à la volée
 (~180 ko au lieu de 1,8 Mo). `--from-snapshot DOSSIER` réutilise un snapshot
 déjà collecté au lieu d'en refaire un.
 
-Les figeages conservés sont sous `projections-figees/`. Ils ne contiennent
+Les figeages conservés sont sous `projections-figees/` : `projections-GW<n>` pour
+l'ancien moteur, `modele-GW<n>` pour le modèle des mails. Ils ne contiennent
 aucune donnée personnelle et sont l'entrée obligatoire de `calibrate`.
 
 ## Avant la GW1 : construire l'effectif initial
@@ -326,6 +332,9 @@ données → forecasting → contrat de projections → evaluation → optimizat
   transferts, effectif initial. Ne lit jamais le snapshot, ne recalcule jamais
   une prévision, ne juge jamais leur crédibilité.
 
+Le conseil des mails ne passe pas par là : `fpl_advisor/systeme.py` réunit le
+modèle et la politique de `simulateur/`.
+
 Entre les deux premiers passe un **contrat de projections** sérialisable : on
 peut le figer sur disque et rejouer l'optimisation sans snapshot ni recalcul.
 
@@ -355,11 +364,12 @@ vit sous `data/` et `config.local.json` — ignorés par Git (`.gitignore`).
 Aucune interaction avec FPL n'est authentifiée : GET publics uniquement, aucun
 cookie, aucune écriture côté FPL.
 
-## Limites assumées de la V0
+## Limites de l'ancien calcul (V0)
 
 Pas de cotes de bookmakers, pas de corrélations entre joueurs, pas de
 simulation de duel de mini-ligue, pas de hits ; chips : vérification du timing seulement (A12) ;
-un transfert gratuit supposé. Le scan hebdomadaire utilise le coût du
+un transfert gratuit supposé. Le nouveau système compte les transferts gratuits,
+joue les jokers et propose parfois un transfert payant. Le scan hebdomadaire utilise le coût du
 dernier achat public permanent, ou le prix initial pour un joueur détenu
 depuis la GW1 si l'historique est complet. Sinon, le prix affiché est une
 borne haute. Vérifier le budget avant d'agir. En début de saison, les

@@ -5,11 +5,10 @@ Plus court que l'ancien. Il réutilise ses couleurs et sa pelouse, déjà
 éprouvées dans les messageries et en thème sombre."""
 
 from . import mail
+from .envois import JOKERS
 from .mail import ENCRE, FOND, GRIS, TRAIT, VERT, _date_courte, _echap, _heures, _quand
 from .systeme import COMPARAISON_JUSQU_A
 
-JOKERS = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost",
-          "3xc": "Triple Captain"}
 MODE_D_EMPLOI = {
     "wildcard": "transferts illimités, l'équipe est gardée",
     "freehit": "équipe d'une seule journée, la tienne revient ensuite",

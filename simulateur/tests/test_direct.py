@@ -9,6 +9,9 @@ from pathlib import Path
 from simulateur import direct
 
 
+SAISON = "2025/26"
+
+
 def _snapshot(d):
     def ecrire(nom, x):
         (Path(d) / f"{nom}.json").write_text(json.dumps(x), encoding="utf-8")
@@ -17,7 +20,8 @@ def _snapshot(d):
               "transfers_out_event": 5, "status": "d", "chance_of_playing_next_round": 75,
               "news": ""}
     ecrire("bootstrap-static", {
-        "events": [{"id": 1, "is_next": False}, {"id": 2, "is_next": True}],
+        "events": [{"id": 1, "is_next": False, "deadline_time": "2026-08-21T17:30:00Z"},
+                   {"id": 2, "is_next": True}],
         "teams": [{"id": 1, "name": "A", "short_name": "A"},
                   {"id": 2, "name": "B", "short_name": "B"}],
         "elements": [joueur, dict(joueur, id=8, status="u")], "total_players": 1000})
@@ -27,7 +31,10 @@ def _snapshot(d):
     h = dict.fromkeys(("goals_scored", "assists", "bonus", "yellow_cards", "red_cards",
                        "saves", "bps", "threat", "creativity", "expected_goals",
                        "expected_assists"), 0)
-    ecrire("element-summary-7", {"history_past": [], "history": [dict(
+    passe = {"minutes": 900, "total_points": 40, "bonus": 2}
+    ecrire("element-summary-7", {"history_past": [
+        dict(passe, season_name="2024/25"), dict(passe, season_name=SAISON, minutes=1800)],
+        "history": [dict(
         h, fixture=1, round=1, was_home=False, value=50, selected=90, transfers_in=1,
         transfers_out=2, minutes=90, starts=1, total_points=8,
         defensive_contribution=11)]})
@@ -44,6 +51,8 @@ class DirectTests(unittest.TestCase):
         self.assertEqual(v.passe[1][7]["defcon"], 2)
         self.assertEqual((v.prix[7], v.selection[7], v.achats[7]), (51, 100.0, 30))
         self.assertEqual(s.lignes[2][7]["minutes"], 0)
+        self.assertEqual(s.precedente[7]["minutes"], 1800)
+        self.assertEqual((s.matchs[0].buts_dom, s.matchs[0].buts_ext), (0, 2))
 
     def test_disponibilite(self):
         self.assertEqual(direct.disponibilite("a"), 1)

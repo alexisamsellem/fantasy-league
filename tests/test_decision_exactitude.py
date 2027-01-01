@@ -130,6 +130,14 @@ class CoutTests(unittest.TestCase):
         self.mine["picks"]["active_chip"] = "freehit"
         self.assertFalse(weekly.selling_prices(self.parsed))
 
+    def test_apres_un_wildcard_les_prix_restent_connus(self):
+        """FPL annonce 0 transfert la semaine du wildcard, mais les liste tous (A15)."""
+        self.mine["history"]["current"].append(dict(event=3, event_transfers=0))
+        self.mine["history"]["chips"] = [dict(event=3, name="wildcard")]
+        self.mine["transfers"].append(dict(event=3, element_in=3, element_in_cost=41, element_out=5))
+        self.parsed["last_closed_gw"] = 3
+        self.assertEqual(weekly.selling_prices(self.parsed), {1: 76, 2: 52, 3: 43})
+
     def test_multiplicateurs_reels_banc_vice_et_triple(self):
         picks = [dict(element=1, multiplier=0, is_captain=True),
                  dict(element=2, multiplier=3), dict(element=3, multiplier=1)]

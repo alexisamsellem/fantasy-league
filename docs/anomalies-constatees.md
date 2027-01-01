@@ -715,3 +715,47 @@ moins difficile sur les buts déjà marqués n'est pas corrigé.
 **Régression** : `tests/test_forces_saison.py` rejoue les 160 matchs réels
 (`tests/fixtures/resultats-2026-27-gw1-16.csv`, scores publics) et exige que le
 moteur corrigé batte l'ancien d'au moins 0,01.
+
+## A15 — Après un wildcard, les mails comptaient trop d'argent — CORRIGÉ
+
+**Constaté le** 01/01/2027, en relisant le calcul des prix de vente. FPL annonce
+0 transfert (`event_transfers`) la semaine d'un wildcard, mais les liste tous.
+`weekly.selling_prices` exigeait que les deux nombres soient égaux : il rendait
+donc une liste vide, et le prix affiché servait de prix de vente, sans alerte.
+**Sévérité** : haute — tous les mails jusqu'à la fin de la saison.
+
+**Ce qui a été mesuré** sur des managers publics tirés au hasard :
+
+| Mesure | Résultat |
+|---|---|
+| Prix de vente perdus après un wildcard | 120 managers sur 120 |
+| Prix de vente perdus sans wildcard | 0 sur 64 |
+| Budget surestimé, en moyenne | 2,15 M£ |
+| Conseils impossibles à payer | 37 sur 95 |
+
+**Correction.** La semaine du wildcard n'est plus soumise à ce contrôle. Jugée
+sur 1 287 ventes faites après un wildcard, face au prix réellement payé par FPL
+(`element_out_cost`) : exact dans 89 % des cas, 0,1 M£ d'écart au plus sinon,
+presque toujours vers le bas. Le prix du joueur y est celui de la deadline, pas
+celui de la vente.
+
+**Ce que ça ne règle pas.** Un manager arrivé après la GW1, ou un historique
+incomplet, garde le prix affiché comme borne haute.
+
+**Régression** : `test_apres_un_wildcard_les_prix_restent_connus` et
+`test_les_transferts_sont_payables_au_vrai_prix_de_vente`.
+
+## A16 — Petites erreurs trouvées à la même relecture — CORRIGÉ
+
+- **Suspension longue** : « Suspended until 16 Jan » comptait le joueur présent
+  dès la journée suivante. La date est maintenant lue.
+- **29 février** : un retour annoncé ce jour-là faisait planter le calcul les
+  années où il n'existe pas.
+- **Rappel pendant une panne** : l'ancien calcul était comparé au nouveau, et le
+  mail annonçait « Joker : bboost → None ». Le rappel se tait désormais.
+- **Mail bloqué par GitHub** : un échec d'enregistrement des projections
+  empêchait l'envoi. Le mail part maintenant avant.
+- **Saison passée** : 53 joueurs recevaient comme « saison passée » une saison
+  plus ancienne, ce que le modèle n'a jamais appris.
+- **Outil de préparation** : il conseillait toujours un joker, même avec 19
+  journées devant soi, et pouvait partir d'une équipe périmée ou d'un Free Hit.

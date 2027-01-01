@@ -61,13 +61,13 @@ def _advise(parsed, data_dir, freeze_to=None, moment=None,
     elif rec.get("systeme_erreur"):
         print("::warning::Nouveau système indisponible, mail de l'ancien calcul — "
               + rec["systeme_erreur"].replace("\n", " ")[:300])
-    band, v = (rec.get("apres_transfert") or rec)["armband"], rec["verdict"]
+    v = rec["verdict"]
     if rec.get("frozen_projections"):
         print(f"Projections figées : {rec['frozen_projections']}")
     print(f"Rapport : {path}")
     print(f"Mail : {html} (+ {texte.name})")
-    print(f"GW{rec['gw']} — {v.label} : capitaine {band['captain']['web_name']}, "
-          f"vice {band['vice']['web_name']} ; transfert : {rec['transfer']['decision']}")
+    # Les journaux GitHub sont publics : ni capitaine ni transfert ici.
+    print(f"GW{rec['gw']} — {v.label}")
     print(f"Contrôle qualité : {v.state.upper()} — {v.summary}")
     return 0
 
@@ -82,16 +82,7 @@ def _audit(parsed, data_dir, weeks, freeze_to=None):
     if rec["retard"] is None:
         print(f"GW{rec['gw']} — écart non calculable : effectif incomplet.")
     else:
-        print(f"GW{rec['gw']}–GW{rec['horizon'][-1]} — retard de l'effectif "
-              f"détenu : {rec['retard']:.1f} pts sur {len(rec['horizon'])} GW "
-              f"({rec['recouvrement']}/15 joueurs en commun avec l'effectif "
-              "reconstruit).")
-        ch = rec["chemin"]
-        if ch and ch["etapes"]:
-            print(f"Chemin proposé : {len(ch['etapes'])} transfert(s) gratuit(s) "
-                  f"sur {rec['semaines']} semaines, +{ch['gain_total']:.1f} pts.")
-        else:
-            print("Aucun échange un-pour-un n'améliore la valeur de l'effectif.")
+        print(f"GW{rec['gw']}–GW{rec['horizon'][-1]} — écart calculé, voir le rapport.")
     print(f"Contrôle qualité : {v.state.upper()} — {v.summary}")
     return 0
 
@@ -102,9 +93,8 @@ def _bilan(cfg, data_dir, gw):
     run_dir = collect_bilan(cfg, gw, data_dir)
     print(f"Snapshot : {run_dir}")
     res = bilan.build(load_bilan(run_dir, cfg, gw), contrat=bilan.contrat_fige(gw))
-    html, texte, sujet = write_bilan(res, data_dir)
+    html, texte, _ = write_bilan(res, data_dir)
     print(f"Mail : {html} (+ {texte.name})")
-    print(sujet)
     return 0
 
 
