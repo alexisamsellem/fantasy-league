@@ -85,6 +85,12 @@ suivante), `audit-effectif` et `freeze` (sections ci-dessous).
 écrit la trace auditable des projections utilisées, sans aucune donnée
 personnelle.
 
+## Préparer une journée avec un agent
+
+« Prépare ma GW20 » suffit : `AGENTS.md` donne les règles et
+`.claude/skills/preparer-gw/SKILL.md` la marche à suivre. Le calcul est fait par
+`scripts/preparer_gw.py`, qui compare jokers et transferts en une page.
+
 ## Mesurer une idée avant de l'adopter
 
 `simulateur/` rejoue cinq saisons passées et note chaque méthode en points :
@@ -140,7 +146,8 @@ produits ensemble, et un test vérifie qu'ils portent la même équipe — un cl
 qui n'affiche que le texte ne doit pas recevoir une autre décision.
 
 Aucune donnée personnelle n'entre dans Git : les rapports partent en pièce
-jointe et en artefact privé (30 jours), jamais en commit.
+jointe et en artefact GitHub (30 jours), jamais en commit. **Tant que le dépôt
+est public, toute personne connectée à GitHub peut télécharger ces artefacts.**
 
 Secrets à créer dans **Settings → Secrets and variables → Actions** :
 
