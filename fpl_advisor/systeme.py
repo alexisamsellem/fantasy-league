@@ -109,10 +109,23 @@ def _paires(sortants, entrants, poste):
     return out
 
 
-def _calculer(parsed, rec):
+def previsions(parsed, vue):
+    """(journées, points prévus, présence) du modèle embarqué, blessures comprises."""
     import numpy as np
 
-    from simulateur import direct, export
+    from simulateur import export
+
+    gws = [g for g in range(vue.gw, vue.gw + HORIZON) if g in vue.calendrier]
+    dates = {e["id"]: e["deadline_time"] for e in parsed["events"]}
+    officiels = {e["id"]: e for e in parsed["bootstrap"]["elements"]}
+    present = {i: np.array(presence(officiels[i], {g: dates[g] for g in gws}), float)
+               for i in vue.joueurs}
+    brut = export.charger()(vue, gws)
+    return gws, {i: brut[i] * present[i] for i in vue.joueurs}, present
+
+
+def _calculer(parsed, rec):
+    from simulateur import direct
     from simulateur.partie import Etat, appliquer
     from simulateur.politique import Politique, plan_jokers
 
@@ -132,13 +145,7 @@ def _calculer(parsed, rec):
                 transferts_libres(parsed["my"]["history"] or {}),
                 jokers_restants(parsed, gw))
 
-    gws = [g for g in range(gw, gw + HORIZON) if g in vue.calendrier]
-    dates = {e["id"]: e["deadline_time"] for e in parsed["events"]}
-    officiels = {e["id"]: e for e in parsed["bootstrap"]["elements"]}
-    present = {i: np.array(presence(officiels[i], {g: dates[g] for g in gws}), float)
-               for i in vue.joueurs}
-    brut = export.charger()(vue, gws)
-    ep = {i: brut[i] * present[i] for i in vue.joueurs}
+    gws, ep, present = previsions(parsed, vue)
     plan = plan_jokers(vue.calendrier, gw, etat.jokers)
 
     def decider(**k):

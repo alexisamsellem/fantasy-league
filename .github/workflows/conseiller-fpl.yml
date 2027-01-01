@@ -209,7 +209,7 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
-      - name: Conserver les rapports (privés, 30 jours)
+      - name: Conserver les rapports (30 jours ; visibles de tous si le dépôt est public)
         if: steps.advise.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
