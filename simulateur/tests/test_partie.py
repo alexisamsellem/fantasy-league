@@ -48,6 +48,17 @@ class LegaliteTests(unittest.TestCase):
             appliquer(self.etat, self._decision(
                 equipe=self.equipe[:-1] + [j]), self.vue)
 
+    def test_un_joker_joue_disparait(self):
+        apres, _, _ = appliquer(self.etat, self._decision(joker="3xc"), self.vue)
+        self.assertEqual(self.etat.jokers - apres.jokers, {(0, "3xc")})
+
+    def test_le_capitaine_est_le_mieux_note_du_onze(self):
+        ep = {i: [float(i % 7)] for i in self.equipe}
+        onze = Politique._onze(self.equipe, {i: v[0] for i, v in ep.items()}, self.vue.poste)
+        d = Politique(None)._decision(self.vue, self.etat, self.equipe, onze, ep, None)
+        self.assertEqual(ep[d.capitaine][0], max(ep[i][0] for i in d.equipe[:11]))
+        self.assertGreaterEqual(ep[d.vice][0], max(ep[i][0] for i in d.equipe[2:11]))
+
     def test_un_joker_ne_sert_qu_une_fois_par_fenetre(self):
         self.etat.jokers.discard((0, "3xc"))
         with self.assertRaisesRegex(DecisionIllegale, "joker"):
@@ -118,6 +129,17 @@ class PasDeFuiteTests(unittest.TestCase):
         self.assertTrue(all(len(m) == 2 for g in v.calendrier.values() for m in g))
 
 
+class DoublesCacheesTests(unittest.TestCase):
+    def test_un_match_deplace_n_apparait_qu_a_son_annonce(self):
+        s = saison()
+        m = next(m for m in s.matchs if m.gw == 6)
+        match, s.origines = (m.domicile, m.exterieur), {(m.domicile, m.exterieur): 4}
+        ou = lambda gw: [g for g, ms in s.vue(gw).calendrier.items() if match in ms]  # noqa: E731
+        self.assertEqual([ou(g) for g in (1, 3, 5)], [[6], [6], [6]])
+        s.preavis = 2
+        self.assertEqual([ou(g) for g in (1, 3, 4, 5)], [[4], [], [6], [6]])
+
+
 class SaisonTests(unittest.TestCase):
     def test_connaitre_l_avenir_ecrase_le_hasard(self):
         s = saison()
@@ -145,6 +167,14 @@ class SaisonTests(unittest.TestCase):
         for f in (0, 1):
             self.assertEqual(len({c for g, c in plan.items()
                                   if regles.fenetre(g) == f}), 4)
+
+    def test_les_jokers_visent_les_journees_doubles_et_blanches(self):
+        cal = {g: [(c, c + 10) for c in range(1, 11)] for g in range(1, 39)}
+        cal[34] = cal[34] + cal[34]                      # dix clubs jouent deux fois
+        cal[36] = cal[36] + cal[36][:5]
+        cal[30] = cal[30][:4]                            # douze clubs au repos
+        plan = {j: g for g, j in plan_jokers(cal).items() if g >= 20}
+        self.assertEqual(plan, {"bboost": 34, "wildcard": 33, "3xc": 36, "freehit": 30})
 
     def test_la_saison_d_examen_est_verrouillee(self):
         with self.assertRaisesRegex(PermissionError, "examen"):

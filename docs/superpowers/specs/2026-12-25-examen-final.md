@@ -37,3 +37,8 @@ au-dessus de zéro : oui.
 
 Le candidat perd une saison sur six contre chacun (2024-25). La saison 2025-26
 a maintenant été vue : elle ne peut plus servir d'examen.
+
+**Réserve ajoutée le 01/01/2027.** Le calendrier final était connu dès août pour
+toutes les méthodes. Journées doubles annoncées 4 journées avant, l'avance sur
+les anciens mails passe de +5,2 à +3,9 par journée (+2,5 ; +5,5) : toujours
+réussi, mais moins large. Détail : `simulateur/README.md`.

@@ -67,10 +67,20 @@ class Saison:
     matchs: list = field(default_factory=list)
     precedente: dict = field(default_factory=dict)
     clubs_precedents: dict = field(default_factory=dict)
+    origines: dict = field(default_factory=dict)   # {(domicile, extérieur): journée d'août}
+    preavis: int = None        # journées ; None : calendrier final, connu dès août
 
     @property
     def gws(self):
         return sorted(self.lignes)
+
+    def _affichee(self, m, gw):
+        """La journée où FPL affichait ce match avant la deadline de `gw`."""
+        avant = self.origines.get((m.domicile, m.exterieur), m.gw)
+        if self.preavis is None or avant == m.gw or m.gw - gw <= self.preavis:
+            return m.gw
+        # Déplacé plus tard : encore à son ancienne date, ou sans date.
+        return avant if avant - gw > self.preavis and avant in self.lignes else None
 
     def vue(self, gw):
         """Le monde juste avant la deadline de `gw`."""
@@ -81,8 +91,8 @@ class Saison:
                 club[i], prix[i], selection[i] = l["club"], l["prix"], l["selection"]
         cal = {}
         for m in self.matchs:
-            if m.gw >= gw:
-                cal.setdefault(m.gw, []).append((m.domicile, m.exterieur))
+            if m.gw >= gw and (g := self._affichee(m, gw)):
+                cal.setdefault(g, []).append((m.domicile, m.exterieur))
         return Vue(
             saison=self.nom, gw=gw, joueurs=sorted(prix), poste=self.postes,
             noms=self.noms, club=club, prix=prix, selection=selection,
@@ -173,7 +183,9 @@ def charger(saison, examen_final=False):
     telecharger((saison,), examen_final)
     clubs = {int(t["id"]): t["name"] for t in _csv(saison, "teams.csv")}
     matchs = _matchs(saison)
-    s = Saison(nom=saison, clubs=clubs, matchs=sorted(matchs.values()))
+    s = Saison(nom=saison, clubs=clubs, matchs=sorted(matchs.values()),
+               # Les matchs sont numérotés dans l'ordre du calendrier d'août.
+               origines={(m.domicile, m.exterieur): (i - 1) // 10 + 1 for i, m in matchs.items()})
     for e in _csv(saison, "players_raw.csv"):
         i = int(e["id"])
         s.postes[i], s.noms[i] = int(e["element_type"]), e["web_name"]

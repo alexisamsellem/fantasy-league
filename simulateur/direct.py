@@ -43,6 +43,9 @@ def charger(dossier, reference=REFERENCE, garder=()):
     s.clubs_precedents = {c: (r["gf90"], r["ga90"], 1) for c, r in ref.items()
                           if not r["promoted"]}
     managers = boot.get("total_players") or 1
+    # Le modèle a appris avec la saison juste avant, jamais une plus ancienne.
+    an = int((boot["events"][0].get("deadline_time") or "0000")[:4])
+    derniere = f"{an - 1}/{an % 100:02d}"
     dispo = {}
     for e in boot["elements"]:
         i, poste = e["id"], e["element_type"]
@@ -71,8 +74,8 @@ def charger(dossier, reference=REFERENCE, garder=()):
         s.lignes.setdefault(gw, {})[i] = _ligne(
             e["team"], e["now_cost"], float(e["selected_by_percent"]) / 100 * managers,
             e["transfers_in_event"], e["transfers_out_event"])
-        if fiche["history_past"]:
-            p = fiche["history_past"][-1]
+        p = next((p for p in fiche["history_past"] if p["season_name"] == derniere), None)
+        if p:
             s.precedente[i] = {
                 "minutes": float(p["minutes"]), "points": float(p["total_points"]),
                 "bonus": float(p["bonus"]), "xg": float(p.get("expected_goals") or 0),

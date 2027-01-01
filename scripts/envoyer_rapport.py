@@ -115,9 +115,8 @@ def main(argv=None):
     except (smtplib.SMTPException, OSError) as e:
         raise SystemExit(f"Envoi impossible via {hote}:{port} — {e}")
 
-    # Ni le sujet complet, ni le corps : les journaux de CI se relisent.
-    print(f"Mail envoyé à {destinataire[:3]}…@… "
-          f"({len(args.piece_jointe)} pièce(s) jointe(s), "
+    # Ni le sujet, ni le corps, ni l'adresse : les journaux de CI sont publics.
+    print(f"Mail envoyé ({len(args.piece_jointe)} pièce(s) jointe(s), "
           f"{'HTML + texte' if html else 'texte seul'}).")
     return 0
 

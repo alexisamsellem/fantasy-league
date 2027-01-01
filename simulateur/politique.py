@@ -65,6 +65,7 @@ class Politique:
         self.poids_banc, self.valeur_transfert = poids_banc, valeur_transfert
         self.jokers, self.variation = jokers, variation
         self.max_payants, self.max_transferts = max_payants, max_transferts
+        self.replanifie = False
 
     def commencer(self, saison):
         if self.jokers is True:
@@ -73,6 +74,9 @@ class Politique:
                 cal.setdefault(m.gw, []).append((m.domicile, m.exterieur))
             # Une saison incomplète (tests) n'a pas de place pour huit jokers.
             self.plan = plan_jokers(cal) if len(cal) >= 30 else {}
+            # Journées doubles annoncées en cours de route : replanifier chaque
+            # semaine, comme les mails.
+            self.replanifie = bool(self.plan) and saison.preavis is not None
         else:
             self.plan = self.jokers or {}
         if hasattr(self.prevision, "commencer"):
@@ -100,6 +104,8 @@ class Politique:
     def decider(self, vue, etat):
         gws = [g for g in range(vue.gw, vue.gw + self.horizon) if g in vue.calendrier]
         ep = self._previsions(vue, gws)
+        if self.replanifie:
+            self.plan = plan_jokers(vue.calendrier, vue.gw, etat.jokers)
         joker = self.plan.get(vue.gw)
         premiere = not etat.effectif
         if joker == "freehit":

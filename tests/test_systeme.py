@@ -57,6 +57,17 @@ class SituationTests(unittest.TestCase):
             collect._collect_picks(None, 5, 18)
         self.assertEqual(appels, ["entry-5-gw18-picks", "entry-5-gw17-picks"])
 
+    def test_la_relecture_prend_la_journee_juste_avant(self):
+        boot = {"teams": [], "elements": [], "events": [
+            {"id": g, "deadline_time": f"2026-01-{g:02d}T11:00:00Z"} for g in (16, 17, 18)]}
+        with tempfile.TemporaryDirectory() as d:
+            for nom, x in [("bootstrap-static", boot)] + [
+                    (f"entry-5-gw{g}-picks", {"picks": [{"element": g}]}) for g in (16, 17, 18)]:
+                (Path(d) / f"{nom}.json").write_text(json.dumps(x), "utf-8")
+            my = collect.load_snapshot(d, {"team_id": 5, "league_ids": [1]})["my"]
+        self.assertEqual([my[k]["picks"][0]["element"] for k in ("picks", "picks_avant_freehit")],
+                         [18, 17])
+
     def test_retour_de_blessure(self):
         d = {18: "2026-12-29T18:00:00Z", 19: "2027-01-01T18:30:00Z", 20: "2027-01-05T18:00:00Z"}
         j = lambda **k: systeme.presence({"status": "a", "news": "",          # noqa: E731
@@ -68,6 +79,29 @@ class SituationTests(unittest.TestCase):
                            news="Thigh injury - Expected back 30 Dec"), [0, 1, 1])
         self.assertEqual(j(status="i", chance_of_playing_next_round=0,
                            news="Knee injury - Unknown return date"), [0, 0, 0])
+
+    def test_une_suspension_longue_dure_jusqu_a_sa_date(self):
+        d = {19: "2027-01-01T18:30:00Z", 20: "2027-01-05T18:00:00Z", 21: "2027-01-16T11:00:00Z"}
+        j = lambda fin: systeme.presence({"status": "s", "chance_of_playing_next_round": 0,  # noqa: E731
+                                          "news": f"Suspended until {fin}"}, d)
+        self.assertEqual(j("16 Jan"), [0, 0, 1])
+        self.assertEqual(j("5 Jan"), [0, 1, 1])
+
+    def test_un_retour_le_29_fevrier_ne_casse_rien(self):
+        d = {26: "2027-02-20T11:00:00Z", 27: "2027-02-27T11:00:00Z", 28: "2027-03-06T11:00:00Z"}
+        self.assertEqual(systeme.presence({"status": "i", "chance_of_playing_next_round": 0,
+                                           "news": "Knee injury - Expected back 29 Feb"}, d), [0, 0, 1])
+
+    def test_jokers_restants(self):
+        p = {"my": {"history": _hist((1, 0), chips=[(3, "wildcard"), (21, "3xc")])}}
+        self.assertEqual({j for f, j in systeme.jokers_restants(p, 18) if f == 0},
+                         {"freehit", "bboost", "3xc"})
+        self.assertEqual(systeme.jokers_restants(p, 22), {(1, "wildcard"), (1, "freehit"), (1, "bboost")})
+
+    def test_pas_de_free_hit_deux_journees_de_suite(self):
+        p = {"my": {"history": _hist((1, 0), chips=[(19, "freehit")])}}
+        self.assertNotIn((1, "freehit"), systeme.jokers_restants(p, 20))
+        self.assertIn((1, "freehit"), systeme.jokers_restants(p, 21))
 
 
 def _conseil(**k):
@@ -105,6 +139,15 @@ class MailTests(unittest.TestCase):
         s = mail_systeme.sujet(rec, MAINTENANT)
         self.assertIn("Bench Boost", s)
         self.assertIn("GW18", s)
+
+    def test_le_brassard_et_le_banc_sont_les_memes_dans_les_deux_formes(self):
+        rec = _rec()
+        for forme in self._deux(rec):
+            i = [forme.index(f"Banc{k}") for k in range(4)]
+            self.assertEqual(i, sorted(i))
+        corps = mail_systeme._corps(rec)["armband"]
+        self.assertEqual((corps["captain"]["web_name"], corps["vice"]["web_name"]), ("Titu10", "Titu5"))
+        self.assertIn("Titu10 (C)", self._deux(rec)[1])
 
     def test_un_transfert_payant_est_annonce(self):
         x = _conseil()["xi"]
@@ -146,6 +189,16 @@ class RappelTests(unittest.TestCase):
         self.assertTrue(envoyer)
         self.assertTrue(any("Capitaine" in d for d in diff))
 
+    def test_silence_si_le_nouveau_systeme_tombe_en_panne_au_rappel(self):
+        """Comparer deux systèmes différents annoncerait de faux changements."""
+        avant = envois.decision(_rec(surveiller={"1": 1.0}, joker="bboost"))
+        ancien = {"transfert": "A → B", "capitaine": "X", "vice": "Y", "onze": []}
+        self.assertEqual(envois.arbitrer(self._journal(avant), 18, "rappel", ancien), (False, []))
+
+    def test_un_changement_de_joker_se_dit_en_toutes_lettres(self):
+        d = envois.changements({"joker": "bboost"}, {"joker": "freehit"})
+        self.assertEqual(d, ["Joker : Bench Boost → **Free Hit**."])
+
 
 class SecoursTests(unittest.TestCase):
     def test_les_commandes_du_workflow_sont_lisibles_par_github(self):
@@ -156,6 +209,13 @@ class SecoursTests(unittest.TestCase):
             cle, _, valeur = l.strip().partition("run: ")
             if not cle and not valeur.startswith(("'", '"')):
                 self.assertNotIn(": ", valeur, f"ligne {n}")
+
+    def test_le_mail_part_avant_tout_enregistrement_et_rien_n_est_publie(self):
+        f = Path(__file__).resolve().parents[1] / ".github/workflows/conseiller-fpl.yml"
+        t = f.read_text(encoding="utf-8")
+        self.assertLess(t.index("- name: Envoyer le conseil"), t.index("- name: Figer les projections"))
+        self.assertLess(t.index("- name: Sauver le journal"), t.index("- name: Figer les projections"))
+        self.assertNotIn("upload-artifact", t)
 
     def test_une_panne_du_nouveau_systeme_laisse_partir_l_ancien_mail(self):
         with mock.patch.object(systeme, "_calculer", side_effect=RuntimeError("panne")):
@@ -198,6 +258,77 @@ class ModeleFigeTests(unittest.TestCase):
         self.assertEqual((len(c["xi"]), len(c["bench"])), (11, 4))
         self.assertIn(c["joker"], (None, "wildcard", "freehit", "bboost", "3xc"))
         json.dumps(envois.decision({"gw": 18, "systeme": c}))
+
+
+@unittest.skipUnless(CALCUL, "numpy et scipy absents : le conseiller marche sans")
+class SituationVersConseilTests(unittest.TestCase):
+    """La banque, les prix, les blessures et les jokers arrivent jusqu'au conseil."""
+    TOUS = [(2, "wildcard"), (3, "freehit"), (4, "bboost"), (5, "3xc")]
+
+    def setUp(self):
+        from tests.snapshot_invente import ecrire
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dossier, self.ecrire = Path(d.name), ecrire
+        self.parsed = ecrire(self.dossier, chips=self.TOUS)
+        self.joueurs = {e["id"]: e for e in self.parsed["bootstrap"]["elements"]}
+        self.ids = [p["element"] for p in self.parsed["my"]["picks"]["picks"]]
+        self.parsed["my"]["picks"]["entry_history"]["bank"] = 20
+
+    def _conseil(self):
+        (self.dossier / "bootstrap-static.json").write_text(json.dumps(self.parsed["bootstrap"]), "utf-8")
+        return systeme._calculer(self.parsed, {})
+
+    def _reste(self, c, vente):
+        return (self.parsed["my"]["picks"]["entry_history"]["bank"]
+                + sum(vente(self.joueurs[a["id"]]) for a, _ in c["transferts"])
+                - sum(self.joueurs[b["id"]]["now_cost"] for _, b in c["transferts"]))
+
+    def test_la_banque_est_respectee_et_utilisee(self):
+        c = self._conseil()
+        self.assertTrue(c["transferts"])
+        self.assertGreaterEqual(self._reste(c, lambda e: e["now_cost"]), 0)
+        self.parsed["my"]["picks"]["entry_history"]["bank"] = 200
+        riche = self._conseil()
+        self.assertGreater(riche["gain"], c["gain"])
+        self.assertLess(self._reste(riche, lambda e: e["now_cost"]), 200)
+
+    def test_les_transferts_sont_payables_au_vrai_prix_de_vente(self):
+        """Avec et sans wildcard déjà joué : c'est là que le calcul se perdait (A15)."""
+        for e in self.joueurs.values():
+            e["cost_change_start"] = 10          # 1,0 M£ de hausse : 0,5 seulement à la revente
+        for chips in (self.TOUS[1:], self.TOUS):
+            self.parsed["my"]["history"]["chips"] = [{"event": g, "name": c} for g, c in chips]
+            self.parsed["my"]["transfers"] = [
+                {"event": 2, "element_in": i, "element_in_cost": self.joueurs[i]["now_cost"] - 10,
+                 "element_out": 0} for i in self.ids] if chips == self.TOUS else []
+            c = self._conseil()
+            self.assertTrue(c["transferts"])
+            self.assertGreaterEqual(self._reste(c, lambda e: e["now_cost"] - 5), 0)
+
+    def test_un_blesse_n_est_ni_capitaine_ni_titulaire(self):
+        cap = self._conseil()["armband"]["captain"]["id"]
+        self.joueurs[cap].update(status="i", chance_of_playing_next_round=0, news="Unknown return date")
+        c = self._conseil()
+        self.assertNotIn(cap, [p["id"] for p in c["xi"]])
+        self.assertEqual(c["presences"], {str(cap): 0.0})
+
+    def test_les_transferts_gratuits_viennent_de_l_historique(self):
+        self.assertEqual(self._conseil()["libres"], 5)
+        for r in self.parsed["my"]["history"]["current"][-3:]:
+            r["event_transfers"] = 3
+        self.assertEqual(self._conseil()["libres"], 1)
+
+    def test_le_joker_qui_reste_est_joue_et_compte_une_fois(self):
+        self.assertIsNone(self._conseil()["joker"])
+        for joker in ("bboost", "3xc"):
+            self.parsed["my"]["history"]["chips"] = [{"event": g, "name": c} for g, c in self.TOUS
+                                                     if c != joker]
+            c = self._conseil()
+            self.assertEqual(c["joker"], joker)
+            joueurs = c["xi"] + (c["bench"] if joker == "bboost" else [])
+            self.assertAlmostEqual(c["attendu"], sum(p["ep"] for p in joueurs)
+                                   + c["armband"]["captain"]["ep"] * (2 if joker == "3xc" else 1))
 
 
 if __name__ == "__main__":

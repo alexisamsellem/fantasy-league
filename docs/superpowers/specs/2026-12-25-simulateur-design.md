@@ -44,6 +44,7 @@ qui connaît l'avenir écrase toutes les autres.
 - Les archives ne disent pas qui était blessé avant chaque journée. Toutes les
   méthodes jouent donc avec un handicap que le vrai conseiller n'a pas.
 - Le calendrier est le calendrier final : un match reporté est connu trop tôt.
+  Effet mesuré le 01/01/2027 : environ −30 points par saison (`--doubles-cachees`).
 - La popularité est celle de la deadline, connue quelques heures trop tôt.
 - Pas de xG avant 2022/23, pas de points de contribution défensive avant
   2025/26.

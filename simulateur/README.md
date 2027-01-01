@@ -8,6 +8,7 @@ pip install -r simulateur/requirements.txt
 python3 -m simulateur                                   # classement complet, plusieurs minutes
 python3 -m simulateur --parties 1                       # plus rapide, plus bruité
 python3 -m simulateur --saisons 2023-24 --methodes moteur popularite
+python3 -m simulateur --doubles-cachees 4               # calendrier réaliste, voir plus bas
 python3 -m unittest discover -s simulateur/tests -t .   # tests, hors ligne
 ```
 
@@ -21,10 +22,27 @@ Une fonction `(vue, gws) -> {joueur: [points prévus par journée]}` dans
 applique tout seul : si changer l'avenir change une décision passée, il échoue.
 
 ## Règle du jeu
-- Une méthode entre dans le conseiller si elle bat le moteur **et** la
-  popularité, avec un intervalle à 90 % au-dessus de zéro.
-- `2025-26` est l'examen final, à passer une seule fois. Le programme la refuse
-  sans `--examen-final`.
+- Une méthode entre dans le conseiller si elle bat le système **en service**
+  (`melange`, politique `simple`), avec un intervalle à 90 % au-dessus de zéro,
+  et avec `--doubles-cachees 4`.
+- `2025-26` a servi d'examen final le 25/12/2026 : elle ne prouve plus rien. Le
+  programme demande toujours `--examen-final` pour la charger.
+
+## Le calendrier connu trop tôt (01/01/2027)
+Les archives montrent dès août les journées doubles et blanches de mai. Les
+jokers étaient donc placés avec un calendrier que personne n'avait.
+`--doubles-cachees N` n'affiche un match déplacé que N journées avant, et refait
+le plan des jokers chaque semaine, comme les mails. Six saisons, 6 parties :
+
+| | Calendrier final | Annoncé 4 journées avant |
+|---|---|---|
+| **En service** (mélange, simple) | 2346 | **2314** |
+| Anciens mails (`moteur/mails`) | 2149 | 2165 |
+| Avance par journée (IC 90 %) | +5,2 (+3,7 ; +6,7) | **+3,9 (+2,5 ; +5,5)** |
+
+Avec 2 journées d'avance, le système en service tombe à 2279. La branche
+`claude/peaceful-franklin-2rmufu`, avec les vraies dates d'annonce, trouve 2307.
+**Tous les tableaux qui suivent sont au calendrier final**, donc un peu flatteurs.
 
 ## En service
 
@@ -40,7 +58,7 @@ besoin que de numpy et scipy. Examen final :
 | Prévisions | Décisions | Points par saison | Contre les mails actuels, par journée (IC 90 %) |
 |---|---|---|---|
 | **mélange** | **simple** | **2356** | **+4,4 (+2,7 ; +6,2)** |
-| mélange | celles des mails | 2346 | +4,1 (+2,5 ; +5,8) |
+| mélange | celles des mails | 2346 (hasard : rien à voir avec les 2346 de l'examen) | +4,1 (+2,5 ; +5,8) |
 | moteur | simple | 2277 | +2,3 (+1,4 ; +3,3) |
 | moteur | celles des mails | 2190 | référence |
 
@@ -108,7 +126,8 @@ mais plus petit et moins sûr, faute de saisons : linéaire +2,1 contre le moteu
 **Limites.** Quatre variantes ont été comparées sur les mêmes saisons : le gain
 réel est sans doute un peu plus petit. Les points de contribution défensive
 n'existent pas dans l'entraînement ; le modèle sous-estime donc les défenseurs
-d'environ 0,4 point par match cette saison.
+d'environ 0,4 point par match cette saison. Mais il sous-estime aussi les autres
+postes, de 0,3 à 0,45 : entre postes, l'écart n'est que d'environ 0,1 point.
 
 ## Étape 1 : premier classement (25/12/2026)
 

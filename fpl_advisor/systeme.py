@@ -58,6 +58,14 @@ def effectif_permanent(parsed):
     return picks
 
 
+def _jour(annee, mois, jour):
+    """Minuit UTC ce jour-là. Le 29 février devient le 1er mars s'il n'existe pas."""
+    try:
+        return datetime(annee, mois, jour, tzinfo=timezone.utc)
+    except ValueError:
+        return datetime(annee, mois + 1, 1, tzinfo=timezone.utc)
+
+
 def presence(joueur, deadlines):
     """P(disponible) pour chaque journée, d'après le statut officiel."""
     n = len(deadlines)
@@ -65,26 +73,29 @@ def presence(joueur, deadlines):
     if statut == "a":
         return [1] * n
     p = (chance if chance is not None else 50 if statut == "d" else 0) / 100
-    if statut in ("d", "s"):                 # incertain ou suspendu : une journée
+    if statut == "d":                        # incertain : une journée
         return [p] + [1] * (n - 1)
-    m = re.search(r"Expected back (\d{1,2}) (\w{3})", joueur.get("news") or "")
-    if not m or m[2] not in MOIS:
-        return [p] + [0] * (n - 1)
+    m = re.search(r"(?:Expected back|Suspended until) (\d{1,2}) (\w{3})", joueur.get("news") or "")
+    if not m or m[2] not in MOIS:            # sans date : une suspension dure une journée
+        return [p] + [int(statut == "s")] * (n - 1)
     out = [p]
     for d in list(deadlines.values())[1:]:
         d = datetime.fromisoformat(d.replace("Z", "+00:00"))
         # L'année n'est pas donnée : on prend le retour le plus proche.
-        retours = [datetime(d.year + k, MOIS[m[2]], int(m[1]), tzinfo=timezone.utc)
-                   for k in (-1, 0, 1)]
+        retours = [_jour(d.year + k, MOIS[m[2]], int(m[1])) for k in (-1, 0, 1)]
         out.append(int(min(retours, key=lambda r: abs(r - d)) <= d))
     return out
 
 
 def jokers_restants(parsed, gw):
+    """{(fenêtre, joker)} jouables. FPL refuse un free hit deux journées de suite."""
     joues = ((parsed.get("my") or {}).get("history") or {}).get("chips") or []
     f = lambda g: next(i for i, (a, b) in enumerate(FENETRES) if a <= g <= b)  # noqa: E731
     return {(i, j) for i in (0, 1) for j in ("wildcard", "freehit", "bboost", "3xc")
-            if i >= f(gw)} - {(f(c["event"]), c["name"]) for c in joues}
+            if i >= f(gw)
+            and not (j == "freehit" and i == f(gw)
+                     and any(c["name"] == j and c["event"] == gw - 1 for c in joues))
+            } - {(f(c["event"]), c["name"]) for c in joues}
 
 
 # ------------------------------------------------------------- le conseil ----

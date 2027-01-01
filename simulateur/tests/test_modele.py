@@ -45,6 +45,19 @@ class ModeleTests(unittest.TestCase):
         self.assertEqual(p[101][0], 0)
         self.assertNotEqual(p[101][1], 0)
 
+    def test_deux_matchs_comptent_double(self):
+        """Dans le modèle et dans sa version embarquée."""
+        from simulateur import export
+        s = saison()
+        v = s.vue(3)
+        club = v.club[101]
+        for prevoir in (lambda v: modele.prevoir(self.entraine, v, [3]),
+                        lambda v: export.charger()(v, [3])):
+            simple = prevoir(v)[101][0]
+            double = copy.copy(v)
+            double.calendrier = {3: v.calendrier[3] + [m for m in v.calendrier[3] if club in m]}
+            self.assertAlmostEqual(prevoir(double)[101][0], 2 * simple, places=5)
+
     def test_le_modele_joue_une_saison_legale(self):
         m = modele.Modele("test", entraine=self.entraine)
         p = jouer(saison(), Politique(m, horizon=2))

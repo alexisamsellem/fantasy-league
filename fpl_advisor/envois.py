@@ -66,6 +66,8 @@ SOIREE = time(20, 0)
 GARDER_GW = 6                  # le journal ne retient que les dernières journées
 
 MOMENTS = ("principal", "rappel")
+JOKERS = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost",
+          "3xc": "Triple Captain"}
 
 
 def _iso(dt):
@@ -256,10 +258,11 @@ def changements(avant, apres):
     """Ce qui diffère entre deux décisions, en phrases lisibles. Liste vide si
     rien n'a bougé."""
     out = []
+    clair = lambda x: JOKERS.get(x, x) or "?"                       # noqa: E731
     for cle, nom in (("joker", "Joker"), ("transfert", "Transfert"), ("capitaine", "Capitaine"),
                      ("vice", "Vice-capitaine")):
         if avant.get(cle) != apres.get(cle):
-            out.append(f"{nom} : {avant.get(cle) or '?'} → **{apres.get(cle)}**.")
+            out.append(f"{nom} : {clair(avant.get(cle))} → **{clair(apres.get(cle))}**.")
     entrent = sorted(set(apres.get("onze", [])) - set(avant.get("onze", [])))
     sortent = sorted(set(avant.get("onze", [])) - set(apres.get("onze", [])))
     if entrent or sortent:
@@ -285,7 +288,11 @@ def arbitrer(journal, gw, moment, dec):
     avant = (_etat(journal, gw).get("principal") or {}).get("decision")
     if avant is None:
         return True, []
-    if "surveiller" in avant and "surveiller" in dec:
+    if "surveiller" in avant and "surveiller" not in dec:
+        # Le nouveau système est en panne : l'ancien calcul dit autre chose par
+        # nature, et le manager a déjà suivi le premier mail.
+        return False, []
+    if "surveiller" in avant:
         # Le manager a peut-être déjà fait les transferts du premier mail. On
         # ne le fait changer d'avis que si un joueur conseillé s'est blessé,
         # jamais pour un dixième de point.

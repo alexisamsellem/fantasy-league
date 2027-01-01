@@ -68,7 +68,8 @@ def selling_prices(parsed):
     transfers = mine.get("transfers")
     if not last or transfers is None or picks.get("active_chip") == "freehit":
         return {}
-    temporary = {c["event"] for c in history.get("chips", []) if c.get("name") == "freehit"}
+    jokers = {c["event"]: c.get("name") for c in history.get("chips", [])}
+    temporary = {g for g, c in jokers.items() if c == "freehit"}
     past = [t for t in transfers if 0 < (t.get("event") or 0) <= last
             and t["event"] not in temporary]
     # Une ligne de transfert manquante peut masquer un rachat.
@@ -78,8 +79,9 @@ def selling_prices(parsed):
     for g in range(min(weeks), last + 1):
         if g not in weeks:
             return {}
+        # FPL annonce 0 transfert la semaine d'un wildcard, tout en les listant (A15).
         count = sum(t["event"] == g for t in past)
-        if g not in temporary and weeks[g].get("event_transfers") != count:
+        if jokers.get(g) not in ("freehit", "wildcard") and weeks[g].get("event_transfers") != count:
             return {}
     paid = {}
     for t in sorted(past, key=lambda x: (x["event"], x.get("time") or "")):

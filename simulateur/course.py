@@ -40,7 +40,8 @@ class _UneFois:
         self.prevision, self.deja = prevision, {}
         self.nom = getattr(prevision, "nom", getattr(prevision, "__name__", "?"))
         if self.nom in MODELES:          # longues à calculer, gardées sur disque
-            self.deja = _garde(f"previsions-{self.nom}-{saison.nom}",
+            cache = "" if saison.preavis is None else f"-p{saison.preavis}"
+            self.deja = _garde(f"previsions-{self.nom}-{saison.nom}{cache}",
                                lambda: self._toutes(saison))
         elif hasattr(prevision, "commencer"):
             prevision.commencer(saison)
@@ -62,9 +63,10 @@ class _UneFois:
 
 def _une(x):
     """Une méthode, une saison, `parties` chemins possibles : on rend la moyenne."""
-    saison, methode, politique, jokers, examen, parties = x
+    saison, methode, politique, jokers, examen, parties, preavis = x
     classe, reglages = POLITIQUES[politique]
     s = donnees.charger(saison, examen)
+    s.preavis = preavis
     prevision = _UneFois(METHODES[methode], s)
     ps = [jouer(s, classe(prevision, jokers=jokers, variation=v, **reglages))
           for v in range(parties)]
@@ -89,9 +91,11 @@ def main(argv=None):
                     help=f"autorise {donnees.EXAMEN}, à n'utiliser qu'une fois")
     ap.add_argument("--parties", type=int, default=6,
                     help="chemins rejoués par saison, pour lisser la chance (6)")
+    ap.add_argument("--doubles-cachees", type=int, metavar="N",
+                    help="n'afficher un match déplacé que N journées avant (réaliste : 4)")
     a = ap.parse_args(argv)
     donnees.telecharger(a.saisons, a.examen_final)
-    taches = [(s, m, p, not a.sans_jokers, a.examen_final, a.parties)
+    taches = [(s, m, p, not a.sans_jokers, a.examen_final, a.parties, a.doubles_cachees)
               for m in a.methodes for p in a.politiques for s in a.saisons]
     t0 = time.time()
     # Un seul fil par processus, et des processus neufs : les bibliothèques de
