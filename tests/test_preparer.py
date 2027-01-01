@@ -80,6 +80,7 @@ class CalculTests(unittest.TestCase):
         for o in r["transferts"]:
             self.assertLessEqual(len(o["paires"]), o["n_max"])
             self.assertGreaterEqual(o["reste"], 0)
+            self.assertAlmostEqual(o["valeur"], o["points"] + o["suite"] - len(o["paires"]))
         self.assertEqual(r["transferts"][0]["paires"], [])
         n = len(self.m.conseillee(r["transferts"])["paires"])
         self.assertEqual(r["libres_apres"], 3 - n + 1)

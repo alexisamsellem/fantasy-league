@@ -57,6 +57,17 @@ class SituationTests(unittest.TestCase):
             collect._collect_picks(None, 5, 18)
         self.assertEqual(appels, ["entry-5-gw18-picks", "entry-5-gw17-picks"])
 
+    def test_la_relecture_prend_la_journee_juste_avant(self):
+        boot = {"teams": [], "elements": [], "events": [
+            {"id": g, "deadline_time": f"2026-01-{g:02d}T11:00:00Z"} for g in (16, 17, 18)]}
+        with tempfile.TemporaryDirectory() as d:
+            for nom, x in [("bootstrap-static", boot)] + [
+                    (f"entry-5-gw{g}-picks", {"picks": [{"element": g}]}) for g in (16, 17, 18)]:
+                (Path(d) / f"{nom}.json").write_text(json.dumps(x), "utf-8")
+            my = collect.load_snapshot(d, {"team_id": 5, "league_ids": [1]})["my"]
+        self.assertEqual([my[k]["picks"][0]["element"] for k in ("picks", "picks_avant_freehit")],
+                         [18, 17])
+
     def test_retour_de_blessure(self):
         d = {18: "2026-12-29T18:00:00Z", 19: "2027-01-01T18:30:00Z", 20: "2027-01-05T18:00:00Z"}
         j = lambda **k: systeme.presence({"status": "a", "news": "",          # noqa: E731
